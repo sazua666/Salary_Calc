@@ -45,7 +45,7 @@ const STEPS = [
     title: "See Your Take-Home",
     subtitle: "Annual · Monthly · Breakdown",
     description:
-      "Instantly see your net annual and monthly take-home. Every deduction is listed — income tax, social contributions, employee PF. Click any row to understand what it is and why.",
+      "See your annual and monthly take-home, with separate lines for income tax and employee contributions. Open the tax bands to see which rates apply to your taxable income.",
     detail: "The effective tax rate and total deductions are calculated from your actual inputs — never from averages.",
     icon: "📊",
     color: "var(--primary)",
@@ -71,11 +71,11 @@ const FAQS = [
   },
   {
     q: "How often is tax data updated?",
-    a: "Tax data is updated after each official budget or fiscal year change. Every dataset includes a 'last reviewed' date and links directly to the official government source.",
+    a: "Select a published tax year in the calculator. Each rule version has a review date and an official source, and saved calculations keep the version used at the time.",
   },
   {
     q: "Why does SalaryCalc not show state taxes for the USA?",
-    a: "Federal taxes are currently supported for the USA. State-level taxes (California, New York, Texas, etc.) are being added. The architecture already supports per-state datasets.",
+    a: "The estimate covers federal income tax and FICA. Use your state and local payroll information for a more complete figure.",
   },
 ];
 
@@ -84,12 +84,12 @@ const HOW_TAX_WORKS = [
     flag: "🇮🇳",
     country: "India",
     steps: [
-      "Start with gross salary / CTC",
+      "Start with gross salary or subtract employer PF from CTC when entered",
       "Subtract standard deduction (₹75,000 New / ₹50,000 Old)",
       "Apply progressive tax slabs (0% → 30%)",
-      "Apply Section 87A rebate if applicable",
-      "Add 4% Health & Education Cess",
-      "Subtract Employee PF (12% of Basic, capped at ₹15,000/mo)",
+      "Apply the resident rebate and applicable marginal relief",
+      "Apply any surcharge and health and education cess",
+      "Subtract employee PF when PF-eligible wages are entered",
     ],
   },
   {
@@ -97,11 +97,11 @@ const HOW_TAX_WORKS = [
     country: "USA",
     steps: [
       "Start with gross salary",
-      "Subtract standard deduction ($15,000 for single filers)",
+      "Subtract the standard deduction for the chosen filing status and year",
       "Apply progressive federal tax brackets (10% → 37%)",
       "Add Social Security (6.2%) and Medicare (1.45%) — FICA",
-      "Additional Medicare surtax (0.9%) above $200K",
-      "State income tax is applied on top (varies by state)",
+      "Apply Additional Medicare tax above the filing-status threshold",
+      "Subtract any other payroll deductions entered",
     ],
   },
   {
@@ -113,7 +113,7 @@ const HOW_TAX_WORKS = [
       "Basic rate: 20% on £12,571–£50,270",
       "Higher rate: 40% on £50,271–£125,140",
       "Additional rate: 45% above £125,140",
-      "National Insurance (Class 1) on top of income tax",
+      "Subtract any other payroll deductions entered",
     ],
   },
 ];

@@ -19,7 +19,7 @@ const COUNTRIES = [
     source: "Income Tax Department",
     sourceUrl: "https://incometaxindia.gov.in",
     href: "/salary-calculator",
-    defaultSalary: "₹24,00,000 CTC",
+    defaultSalary: "₹24,00,000 gross salary",
     keyFacts: [
       "Two regimes: New & Old tax regime",
       "Progressive slabs up to 30%",
@@ -41,13 +41,13 @@ const COUNTRIES = [
     defaultSalary: "$120,000",
     keyFacts: [
       "7 federal tax brackets (10%–37%)",
-      "Standard deduction of $15,000",
+      "2026 standard deduction of $16,100 for single filers",
       "FICA: Social Security (6.2%) + Medicare (1.45%)",
-      "Additional Medicare tax (0.9%) above $200K",
+      "Additional Medicare tax threshold varies by filing status",
       "State income tax varies by state",
     ],
     color: "var(--secondary)",
-    highlight: "Federal + FICA together determine your paycheck.",
+    highlight: "Estimate federal tax, Social Security and Medicare.",
   },
   {
     flag: "🇬🇧",
@@ -60,9 +60,9 @@ const COUNTRIES = [
     defaultSalary: "£80,000",
     keyFacts: [
       "Personal Allowance: £12,570 (tax-free)",
-      "Basic rate 20% (£12,571–£50,270)",
-      "Higher rate 40% (£50,271–£125,140)",
-      "Additional rate 45% above £125,140",
+      "20% basic rate on the first £37,700 of taxable income outside Scotland",
+      "Separate Scottish employment income-tax bands",
+      "Personal Allowance tapers from £100,000 of adjusted net income",
       "National Insurance (Class 1) employee contributions",
     ],
     color: "var(--tertiary)",

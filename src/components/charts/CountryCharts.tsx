@@ -2,7 +2,7 @@
 
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer, ReferenceLine
+  Tooltip, Legend, ResponsiveContainer, type TooltipContentProps
 } from "recharts";
 
 // ─── Historical Data ──────────────────────────────────────────────────────────
@@ -39,13 +39,13 @@ export const salaryVsTakeHomeData = [
 
 // ─── Custom Tooltip ───────────────────────────────────────────────────────────
 
-const CustomTooltip = ({ active, payload, label, unit = "" }: any) => {
+function CustomTooltip({ active, payload, label, unit = "" }: Partial<TooltipContentProps> & { unit?: string }) {
   if (active && payload && payload.length) {
     return (
       <div className="bg-[var(--elevated)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 shadow-xl text-sm font-mono">
         <p className="text-[var(--text-muted)] mb-2 font-bold">{label}</p>
-        {payload.map((p: any) => (
-          <div key={p.dataKey} className="flex justify-between gap-6 items-center">
+        {payload.map((p, index) => (
+          <div key={typeof p.dataKey === "string" || typeof p.dataKey === "number" ? p.dataKey : index} className="flex justify-between gap-6 items-center">
             <span style={{ color: p.color }} className="font-semibold">{p.name}</span>
             <span className="text-[var(--text-primary)]">{typeof p.value === "number" ? `${unit}${p.value.toLocaleString()}` : p.value}</span>
           </div>
@@ -54,7 +54,7 @@ const CustomTooltip = ({ active, payload, label, unit = "" }: any) => {
     );
   }
   return null;
-};
+}
 
 // ─── Chart Components ─────────────────────────────────────────────────────────
 

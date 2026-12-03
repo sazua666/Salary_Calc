@@ -1,21 +1,20 @@
 import { createServer } from "http";
-import { parse } from "url";
-import next from "next";
 import { Server } from "socket.io";
 
-const dev = process.env.NODE_ENV !== "production";
-const hostname = "localhost";
-const port = process.env.PORT || 3000;
+const dev = !process.argv.includes("--production") && process.env.NODE_ENV !== "production";
+process.env.NODE_ENV = dev ? "development" : "production";
+const { default: next } = await import("next");
+const hostname = dev ? "localhost" : "0.0.0.0";
+const port = Number(process.env.PORT || 3000);
 const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
 
 app.prepare().then(() => {
   const server = createServer(async (req, res) => {
     try {
-      const parsedUrl = parse(req.url, true);
-      await handle(req, res, parsedUrl);
+      await handle(req, res);
     } catch (err) {
-      console.error("Error occurred handling", req.url, err);
+      console.error(JSON.stringify({ level: "error", event: "http.request_failed", error: err instanceof Error ? err.name : "UnknownError" }));
       res.statusCode = 500;
       res.end("internal server error");
     }
@@ -26,8 +25,7 @@ app.prepare().then(() => {
     addTrailingSlash: false,
   });
 
-  // Keep track of connected sessions
-  const activeSessions = new Set();
+  const activeSessions = new Map();
 
   io.on("connection", (socket) => {
     // We can track by socket.id (which handles single tabs)
@@ -35,20 +33,22 @@ app.prepare().then(() => {
     const sessionId = socket.handshake.query.sessionId || socket.id;
     
     // Add to active sessions
-    activeSessions.add(sessionId);
+    activeSessions.set(sessionId, (activeSessions.get(sessionId) ?? 0) + 1);
     
     // Broadcast updated count
     io.emit("visitorCountUpdate", activeSessions.size);
 
     socket.on("disconnect", () => {
       // Remove from active sessions
-      activeSessions.delete(sessionId);
+      const remaining = activeSessions.get(sessionId) - 1;
+      if (remaining) activeSessions.set(sessionId, remaining);
+      else activeSessions.delete(sessionId);
       // Broadcast updated count
       io.emit("visitorCountUpdate", activeSessions.size);
     });
   });
 
-  server.listen(port, () => {
+  server.listen(port, hostname, () => {
     console.log(`> Ready on http://${hostname}:${port}`);
   });
 });

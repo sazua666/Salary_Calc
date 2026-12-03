@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { CustomSalaryCalculator } from "@/components/calculator/CustomSalaryCalculator";
+import { Suspense } from "react";
+import { Calculator, CalculatorLoading } from "@/components/calculator/Calculator";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -29,7 +30,9 @@ export default function SalaryCalculatorPage() {
           </p>
         </div>
 
-        <CustomSalaryCalculator />
+        <Suspense fallback={<CalculatorLoading />}>
+          <Calculator />
+        </Suspense>
       </main>
       <Footer />
     </div>

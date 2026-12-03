@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function LiveDateTime({ className }: { className?: string }) {
-  const [mounted, setMounted] = useState(false);
   const [timeStr, setTimeStr] = useState("");
 
   useEffect(() => {
-    setMounted(true);
     const updateTime = () => {
       const now = new Date();
       // Format: 16 Sep 2026 · 4:42 PM IST
@@ -27,12 +25,15 @@ export function LiveDateTime({ className }: { className?: string }) {
       setTimeStr(`${datePart} · ${timePart}`);
     };
 
-    updateTime();
+    const initial = setTimeout(updateTime, 0);
     const interval = setInterval(updateTime, 60000); // update every minute
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
   }, []);
 
-  if (!mounted) {
+  if (!timeStr) {
     return <div className={cn("text-sm text-[var(--text-muted)]", className)}>Loading local time...</div>;
   }
 

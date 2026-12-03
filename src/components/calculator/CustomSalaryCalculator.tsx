@@ -1,153 +1,217 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { calculationInputSchema, countries, MAX_AMOUNT, profileLabels } from "@/tax/engine/schemas";
+import type { Country, TaxProfile, TaxRuleSet } from "@/tax/engine/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SaveCalculation } from "./SaveCalculation";
 
-const COUNTRY_CONFIG = {
-  india: { name: "India", flag: "🇮🇳", currency: "INR", locale: "en-IN", symbol: "₹", salary: 2400000, bonus: 0, deductions: 0 },
-  usa: { name: "USA", flag: "🇺🇸", currency: "USD", locale: "en-US", symbol: "$", salary: 120000, bonus: 0, deductions: 0 },
-  uk: { name: "UK", flag: "🇬🇧", currency: "GBP", locale: "en-GB", symbol: "£", salary: 80000, bonus: 0, deductions: 0 },
-} as const;
+const presets = {
+  india: { flag: "🇮🇳", symbol: "₹", salary: 2400000, step: 100000, max: 10000000 },
+  usa: { flag: "🇺🇸", symbol: "$", salary: 120000, step: 5000, max: 1000000 },
+  uk: { flag: "🇬🇧", symbol: "£", salary: 80000, step: 1000, max: 500000 },
+};
+const selectClass = "w-full min-h-11 rounded-lg border border-border-subtle bg-elevated px-3 py-2 text-sm focus-visible:outline-primary";
+const labelClass = "block text-xs font-bold uppercase tracking-widest text-text-secondary mb-2";
 
-type Country = keyof typeof COUNTRY_CONFIG;
-type Field = "salary" | "bonus" | "deductions";
+export function CustomSalaryCalculator({ rules, signedIn, quick }: { rules: TaxRuleSet[]; signedIn: boolean; quick: boolean }) {
+  const [country, setCountry] = useState(rules[0].country);
+  const [taxYear, setTaxYear] = useState(rules[0].taxYear);
+  const [profile, setProfile] = useState<TaxProfile>(countries[rules[0].country].profiles[0]);
+  const [salary, setSalary] = useState(String(presets[rules[0].country].salary));
+  const [bonus, setBonus] = useState("");
+  const [deductions, setDeductions] = useState("");
+  const [paySchedule, setPaySchedule] = useState("monthly");
+  const [salaryBasis, setSalaryBasis] = useState<"gross" | "ctc">("gross");
+  const [annualWages, setAnnualWages] = useState("");
+  const [capped, setCapped] = useState(true);
 
-function numberFrom(value: string) {
-  return Number(value.replace(/[^0-9.]/g, "")) || 0;
-}
-
-export function CustomSalaryCalculator() {
-  const [country, setCountry] = useState<Country>("india");
-  const [regime, setRegime] = useState("new");
-  const [paySchedule, setPaySchedule] = useState<"monthly" | "biweekly">("monthly");
-  const [values, setValues] = useState({ salary: 2400000, bonus: 0, deductions: 0 });
-  const cfg = COUNTRY_CONFIG[country];
-
-  const updateField = (field: Field, value: string) => {
-    setValues((current) => ({ ...current, [field]: numberFrom(value) }));
-  };
-
-  const chooseCountry = (nextCountry: Country) => {
-    const next = COUNTRY_CONFIG[nextCountry];
-    setCountry(nextCountry);
-    setValues({ salary: next.salary, bonus: next.bonus, deductions: next.deductions });
-  };
-
-  const result = useMemo(
-    () => calculateSalary({
-      country,
-      taxYear: "2026",
-      salary: values.salary + values.bonus,
-      regime,
-      additionalDeductions: values.deductions,
-    }),
-    [country, regime, values],
-  );
-
+  const cfg = countries[country];
+  const preset = presets[country];
+  const yearRules = rules.filter((rule) => rule.country === country);
+  const selected = yearRules.find((rule) => rule.taxYear === taxYear) ?? yearRules[0];
+  const parsed = calculationInputSchema.safeParse({
+    country, taxYear: selected.taxYear, profile, salary: Number(salary), bonus: Number(bonus),
+    additionalDeductions: Number(deductions), salaryBasis,
+    ...(country === "india" && annualWages ? { pf: { annualWages: Number(annualWages), capped } } : {}),
+  });
+  const result = parsed.success ? calculateSalary(parsed.data, selected) : null;
   const format = (amount: number) => new Intl.NumberFormat(cfg.locale, {
-    style: "currency", currency: cfg.currency, maximumFractionDigits: 0,
+    style: "currency", currency: cfg.currency, maximumFractionDigits: 2,
   }).format(amount);
-  const periods = paySchedule === "monthly" ? 12 : 26;
   const periodLabel = paySchedule === "monthly" ? "month" : "two weeks";
-  const takeHomePercent = result.grossAnnual ? Math.round((result.netAnnual / result.grossAnnual) * 100) : 0;
+  const perPeriod = result && (paySchedule === "monthly" ? result.netMonthly : result.netAnnual / 26);
+  const takeHomePercent = result?.grossAnnual ? Math.max(0, Math.min(100, (result.netAnnual / result.grossAnnual) * 100)) : 0;
+  const payroll = selected.settings.payroll;
+
+  function chooseCountry(next: Country) {
+    setCountry(next);
+    setTaxYear(rules.find((rule) => rule.country === next)?.taxYear ?? "");
+    setProfile(countries[next].profiles[0]);
+    setSalary(String(presets[next].salary));
+    setBonus("");
+    setDeductions("");
+    setAnnualWages("");
+    setSalaryBasis("gross");
+    setCapped(true);
+  }
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-7 p-6 md:p-8 border border-[var(--border-subtle)]">
-          <div className="flex items-start justify-between gap-4 mb-7">
-            <div>
-              <h2 className="text-2xl font-bold">Build your calculation</h2>
-              <p className="text-sm text-[var(--text-secondary)] mt-1">Adjust the numbers that matter to your pay package.</p>
-            </div>
-            <span className="shrink-0 text-xs font-mono font-bold text-[var(--primary)] bg-[var(--primary)]/10 px-2.5 py-1 rounded-full">TAX YEAR 2026</span>
-          </div>
-
-          <section className="mb-7">
-            <label className="block text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">Where do you pay tax?</label>
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card className="p-6 md:p-8 lg:col-span-7">
+          <h2 className="mb-6 text-2xl font-bold">Calculate your take-home pay</h2>
+          <fieldset className="mb-6">
+            <legend className={labelClass}>Country</legend>
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(COUNTRY_CONFIG) as Country[]).map((option) => (
-                <Button key={option} type="button" variant={country === option ? "default" : "outline"} onClick={() => chooseCountry(option)}>
-                  {COUNTRY_CONFIG[option].flag} {COUNTRY_CONFIG[option].name}
+              {Object.keys(countries).filter((key): key is Country => rules.some((rule) => rule.country === key)).map((option) => (
+                <Button key={option} type="button" aria-pressed={country === option}
+                  variant={country === option ? "default" : "outline"} onClick={() => chooseCountry(option)}>
+                  {presets[option].flag} {countries[option].label}
                 </Button>
               ))}
             </div>
-          </section>
+          </fieldset>
 
-          {country === "india" && (
-            <section className="mb-7">
-              <label className="block text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">Indian tax regime</label>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant={regime === "new" ? "default" : "outline"} onClick={() => setRegime("new")}>New regime</Button>
-                <Button type="button" variant={regime === "old" ? "default" : "outline"} onClick={() => setRegime("old")}>Old regime</Button>
-              </div>
-              <p className="mt-2 text-xs text-[var(--text-muted)]">
-                {regime === "new" ? "Includes the ₹75,000 standard deduction." : "Includes the ₹50,000 standard deduction; personal exemptions are not modelled."}
-              </p>
-            </section>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <MoneyInput label={country === "india" ? "Annual CTC" : "Annual base salary"} hint="Before tax" symbol={cfg.symbol} value={values.salary} onChange={(value) => updateField("salary", value)} />
-            <MoneyInput label="Variable pay / bonus" hint="Annual taxable income" symbol={cfg.symbol} value={values.bonus} onChange={(value) => updateField("bonus", value)} />
-            <MoneyInput label="Other payroll deductions" hint="Insurance, retirement, etc." symbol={cfg.symbol} value={values.deductions} onChange={(value) => updateField("deductions", value)} />
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">Display take-home by</label>
-              <select value={paySchedule} onChange={(event) => setPaySchedule(event.target.value as "monthly" | "biweekly")} className="w-full min-h-12 px-3 bg-[var(--elevated)] border border-[var(--border-subtle)] rounded-lg text-sm font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/50">
-                <option value="monthly">Monthly pay</option>
-                <option value="biweekly">Biweekly pay</option>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label>
+              <span className={labelClass}>Tax year</span>
+              <select className={selectClass} value={selected.taxYear} onChange={(event) => setTaxYear(event.target.value)}>
+                {yearRules.map((rule) => <option key={rule.id}>{rule.taxYear}</option>)}
               </select>
-            </div>
+            </label>
+            <label>
+              <span className={labelClass}>{country === "india" ? "Tax regime" : country === "usa" ? "Filing status" : "Tax region"}</span>
+              <select className={selectClass} value={profile} onChange={(event) => setProfile(event.target.value as TaxProfile)}>
+                {cfg.profiles.map((option) => <option key={option} value={option}>{profileLabels[option]}</option>)}
+              </select>
+            </label>
+
+            {country === "india" && (
+              <label>
+                <span className={labelClass}>Salary basis</span>
+                <select className={selectClass} value={salaryBasis} onChange={(event) => setSalaryBasis(event.target.value as "gross" | "ctc")}>
+                  <option value="gross">Gross employment income</option>
+                  <option value="ctc">Cost to company (CTC)</option>
+                </select>
+              </label>
+            )}
+            <MoneyInput label={salaryBasis === "ctc" ? "Annual base CTC" : "Annual base salary"} value={salary} onChange={setSalary} symbol={preset.symbol} />
+            {quick && (
+              <label className="sm:col-span-2">
+                <span className={labelClass}>Adjust base salary</span>
+                <input type="range" min={0} max={preset.max} step={preset.step}
+                  value={Math.max(0, Math.min(preset.max, Number(salary) || 0))}
+                  onChange={(event) => setSalary(event.target.value)} className="w-full cursor-pointer accent-primary" />
+              </label>
+            )}
+            {!quick && (
+              <>
+                <MoneyInput label="Annual taxable bonus" value={bonus} onChange={setBonus} symbol={preset.symbol} />
+                <MoneyInput label="Other annual payroll deductions" value={deductions} onChange={setDeductions} symbol={preset.symbol} />
+                <label>
+                  <span className={labelClass}>Display take-home by</span>
+                  <select className={selectClass} value={paySchedule} onChange={(event) => setPaySchedule(event.target.value)}>
+                    <option value="monthly">Month</option>
+                    <option value="biweekly">Two weeks</option>
+                  </select>
+                </label>
+              </>
+            )}
           </div>
 
-          <p className="mt-6 text-xs leading-relaxed text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-4">
-            Bonus is treated as taxable income. Other payroll deductions are subtracted after the tax estimate; they do not change taxable income in this calculator.
-          </p>
+          {payroll.kind === "india" && (
+            <details open={salaryBasis === "ctc" || undefined} className="mt-5 border-t border-border-subtle pt-4 text-sm text-text-secondary">
+              <summary className="cursor-pointer font-semibold">Provident fund (optional)</summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <MoneyInput label="Annual PF-eligible wages" value={annualWages} onChange={setAnnualWages} symbol={preset.symbol} />
+                <label className="self-center flex items-center gap-2">
+                  <input type="checkbox" checked={capped} onChange={(event) => setCapped(event.target.checked)} className="accent-primary" />
+                  Cap PF wages at {format(payroll.pfAnnualCap)}
+                </label>
+              </div>
+              <p className="mt-2 text-xs">For CTC, enter PF-eligible wages to estimate the employer share included in the package.</p>
+            </details>
+          )}
+          {!parsed.success && <p role="alert" className="mt-4 text-sm text-critical">{parsed.error.issues[0].message}</p>}
         </Card>
 
-        <Card className="lg:col-span-5 p-6 md:p-8 border border-[var(--border-subtle)] bg-[var(--elevated)]/40 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)]">Your estimated take-home</span>
-              <span className="px-2 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] text-xs font-bold">LIVE</span>
-            </div>
-            <p className="font-mono text-4xl md:text-5xl font-extrabold mt-4 tracking-tight">{format(result.netAnnual)}</p>
-            <p className="text-sm text-[var(--primary)] font-mono font-bold mt-2">{format(result.netAnnual / periods)} <span className="text-[var(--text-muted)] font-normal">per {periodLabel}</span></p>
-
-            <div className="my-7 h-2 rounded-full overflow-hidden bg-[var(--border-subtle)] flex">
-              <div className="bg-[var(--primary)] transition-all" style={{ width: `${takeHomePercent}%` }} />
-              <div className="bg-[var(--critical)] transition-all" style={{ width: `${100 - takeHomePercent}%` }} />
-            </div>
-            <div className="space-y-3 text-sm font-mono">
-              <Breakdown label="Base salary" amount={values.salary} format={format} />
-              {values.bonus > 0 && <Breakdown label="Variable pay / bonus" amount={values.bonus} format={format} />}
-              {result.breakdown.filter((line) => line.isDeduction).map((line) => <Breakdown key={line.id} label={line.name} amount={line.amount} format={format} deduction />)}
-            </div>
-          </div>
-          <div className="mt-8 pt-5 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm">
-            <span className="text-[var(--text-secondary)]">Effective income-tax rate</span>
-            <span className="font-mono font-bold">{result.effectiveTaxRate.toFixed(1)}%</span>
-          </div>
+        <Card className="p-6 md:p-8 lg:col-span-5">
+          <h2 className={labelClass}>Estimated take-home</h2>
+          {result && perPeriod !== null ? (
+            <>
+              <p className="mt-3 break-words font-mono text-4xl font-extrabold tracking-tight">{format(result.netAnnual)}</p>
+              <p className="mt-1 font-mono text-sm font-bold text-primary">{format(perPeriod)} per {periodLabel}</p>
+              <div aria-hidden="true" className="my-6 h-2 overflow-hidden rounded-full bg-border-subtle">
+                <div className="h-full bg-primary transition-all" style={{ width: takeHomePercent + "%" }} />
+              </div>
+              <dl className="space-y-2 text-sm">
+                {result.breakdown.map((line) => (
+                  <div key={line.id} className="flex justify-between gap-4">
+                    <dt className="text-text-secondary">{line.name}</dt>
+                    <dd className={"whitespace-nowrap font-mono " + (line.isDeduction ? "text-warning" : "")}>{format(line.amount)}</dd>
+                  </div>
+                ))}
+                <div className="flex justify-between gap-4 pt-2">
+                  <dt className="text-text-secondary">Effective income-tax rate</dt>
+                  <dd className="font-mono">{result.effectiveTaxRate.toFixed(2)}%</dd>
+                </div>
+              </dl>
+              {parsed.success && (
+                <div className="mt-6 border-t border-border-subtle pt-4">
+                  {signedIn
+                    ? <SaveCalculation key={selected.id + JSON.stringify(parsed.data)} input={parsed.data} ruleId={selected.id} />
+                    : <Link className="text-sm font-bold text-primary hover:underline" href={quick ? "/login?next=/" : "/login?next=/salary-calculator"}>Sign in to save calculations</Link>}
+                </div>
+              )}
+            </>
+          ) : <p className="mt-4 text-sm text-text-secondary">Update the inputs to see your result.</p>}
         </Card>
       </div>
 
-      <Card className="p-5 md:p-6 border border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <Card className="flex flex-wrap justify-between gap-3 p-5 text-sm">
         <div>
-          <h3 className="font-bold">Based on {result.metadata.sourceName} rules</h3>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">{country === "usa" ? "Federal taxes only; state and local taxes are not included." : "Tax estimates are for planning only and may differ from your payroll."}</p>
+          <h3 className="font-bold">{selected.taxYear} · Rules version {selected.version}</h3>
+          <p className="mt-1 text-text-secondary">
+            {country === "india" ? "Salary-only estimate for a resident under 60. Includes standard deduction, rebate and cess."
+              : country === "usa" ? "US federal income tax and FICA. For joint estimates, use one earner’s wages."
+              : "Employment income tax and annualised employee National Insurance."}
+          </p>
         </div>
-        <a href={result.metadata.sourceUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-[var(--secondary)] hover:text-[var(--primary)] transition-colors whitespace-nowrap">View source ↗</a>
+        <a href={selected.sourceUrl} target="_blank" rel="noreferrer" className="font-bold text-secondary hover:underline">{selected.sourceName} ↗</a>
+      </Card>
+      <Card className="p-5 text-sm">
+        <details>
+          <summary className="cursor-pointer font-bold">Income-tax bands and allowance</summary>
+          <p className="mb-3 mt-3 text-text-secondary">
+            {format(selected.settings.profiles[profile]?.allowance ?? 0)} standard allowance or deduction before any taper. Rates apply to the taxable income within each band.
+          </p>
+          <dl className="space-y-1 font-mono">
+            {selected.brackets[profile]?.map((band) => (
+              <div key={band.min} className="flex justify-between gap-4">
+                <dt>{band.max === null ? "Over " + format(band.min) : format(band.min) + " – " + format(band.max)}</dt>
+                <dd>{new Intl.NumberFormat(cfg.locale, { style: "percent", maximumFractionDigits: 4 }).format(band.rate)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </Card>
     </div>
   );
 }
 
-function MoneyInput({ label, hint, symbol, value, onChange }: { label: string; hint: string; symbol: string; value: number; onChange: (value: string) => void }) {
-  return <div><label className="block text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">{label}</label><div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono font-bold text-[var(--primary)]">{symbol}</span><input type="text" inputMode="decimal" value={value.toLocaleString("en-US")} onChange={(event) => onChange(event.target.value)} className="w-full min-h-12 pl-8 pr-3 bg-[var(--elevated)] border border-[var(--border-subtle)] rounded-lg font-mono text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/50" /></div><p className="text-xs text-[var(--text-muted)] mt-1.5">{hint}</p></div>;
-}
-
-function Breakdown({ label, amount, format, deduction = false }: { label: string; amount: number; format: (amount: number) => string; deduction?: boolean }) {
-  return <div className="flex justify-between gap-4"><span className="text-[var(--text-secondary)]">{label}</span><span className={deduction ? "text-[var(--warning)]" : "text-[var(--text-primary)]"}>{deduction ? "−" : ""}{format(amount)}</span></div>;
+function MoneyInput({ label, symbol, value, onChange }: { label: string; symbol: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <label>
+      <span className={labelClass}>{label}</span>
+      <span className="relative block">
+        <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center font-mono text-primary">{symbol}</span>
+        <input type="number" inputMode="decimal" min={0} max={MAX_AMOUNT} step="0.01" value={value}
+          onChange={(event) => onChange(event.target.value)} className={selectClass + " pl-8 font-mono"} />
+      </span>
+    </label>
+  );
 }

@@ -1,4 +1,5 @@
-import { FullSalaryCalculator } from "@/components/calculator/FullSalaryCalculator";
+import { Suspense } from "react";
+import { Calculator, CalculatorLoading } from "@/components/calculator/Calculator";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Card } from "@/components/ui/card";
@@ -20,7 +21,7 @@ export default function Home() {
               Global Salary Calculator
             </span>
             <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4">
-              Your CTC Isn't Your<br className="hidden md:block" /> Take-Home.
+              Your CTC Isn&apos;t Your<br className="hidden md:block" /> Take-Home.
             </h1>
             <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] mb-6">
               See What You Actually Keep.
@@ -32,7 +33,9 @@ export default function Home() {
 
           {/* MAIN CALCULATOR */}
           <div className="px-4">
-            <FullSalaryCalculator />
+            <Suspense fallback={<CalculatorLoading />}>
+            <Calculator quick />
+          </Suspense>
           </div>
         </section>
 
@@ -43,7 +46,7 @@ export default function Home() {
               {
                 icon: "🏛️",
                 title: "Official Tax Rules",
-                desc: "Every calculation uses government-sourced tax brackets, rates, and thresholds. No estimates, no blogs.",
+                desc: "See the government source, year, and version of the tax rules used for each estimate.",
               },
               {
                 icon: "🔍",

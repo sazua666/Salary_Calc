@@ -30,8 +30,8 @@ export function Navbar() {
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link href="/salary-calculator" className="hidden lg:block text-sm font-bold bg-[var(--primary)] text-[var(--background)] px-4 py-2 rounded-md hover:opacity-90 transition-opacity">
-              Start Calculating
+            <Link href="/dashboard" className="hidden lg:block text-sm font-bold bg-[var(--primary)] text-[var(--background)] px-4 py-2 rounded-md hover:opacity-90 transition-opacity">
+              History
             </Link>
             <button
               type="button"
@@ -57,8 +57,8 @@ export function Navbar() {
             <Link href="/how-it-works" onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-[var(--elevated)] hover:text-[var(--primary)] transition-colors">
               How It Works
             </Link>
-            <Link href="/salary-calculator" onClick={() => setMenuOpen(false)} className="mt-2 rounded-md bg-[var(--primary)] px-3 py-3 text-center font-bold text-[var(--background)] hover:opacity-90 transition-opacity">
-              Start Calculating
+            <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="mt-2 rounded-md bg-[var(--primary)] px-3 py-3 text-center font-bold text-[var(--background)] hover:opacity-90 transition-opacity">
+              History
             </Link>
           </nav>
         )}

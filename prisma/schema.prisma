@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Country {
+  india
+  usa
+  uk
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String              @id @default(cuid())
+  email        String              @unique @db.VarChar(254)
+  passwordHash String
+  role         UserRole            @default(USER)
+  createdAt    DateTime            @default(now())
+  calculations SalaryCalculation[]
+}
+
+model TaxConfiguration {
+  id            String              @id @default(cuid())
+  country       Country
+  taxYear       String              @db.VarChar(7)
+  version       Int
+  sourceName    String              @db.VarChar(120)
+  sourceUrl     String              @db.VarChar(500)
+  effectiveFrom DateTime            @db.Date
+  lastReviewed  DateTime            @db.Date
+  settings      Json
+  publishedAt   DateTime            @default(now())
+  retiredAt     DateTime?
+  brackets      TaxBracket[]
+  calculations  SalaryCalculation[]
+  // The migration also enforces one active version per country and year.
+
+  @@unique([country, taxYear, version])
+}
+
+model TaxBracket {
+  id         String           @id @default(cuid())
+  ruleId     String
+  rule       TaxConfiguration @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  profile    String           @db.VarChar(32)
+  lowerBound Decimal          @db.Decimal(15, 2)
+  upperBound Decimal?         @db.Decimal(15, 2)
+  rate       Decimal          @db.Decimal(7, 6)
+
+  @@unique([ruleId, profile, lowerBound])
+}
+
+model SalaryCalculation {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ruleId      String
+  rule        TaxConfiguration @relation(fields: [ruleId], references: [id], onDelete: Restrict)
+  requestId   String           @db.Uuid
+  country     Country
+  taxYear     String           @db.VarChar(7)
+  profile     String           @db.VarChar(32)
+  inputAmount Decimal          @db.Decimal(15, 2)
+  netAnnual   Decimal          @db.Decimal(15, 2)
+  input       Json
+  result      Json
+  notes       String?          @db.VarChar(500)
+  createdAt   DateTime         @default(now())
+
+  @@unique([userId, requestId])
+  @@index([userId, createdAt, id])
+  @@index([userId, country, taxYear, createdAt, id])
+  @@index([ruleId])
+}
+
+model RateLimitBucket {
+  key       String   @id @db.Char(64)
+  expiresAt DateTime
+  hits      Int
+
+  @@index([expiresAt])
+}
