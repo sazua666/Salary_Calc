@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteSelectedCalculationsAction } from "@/app/actions/calculations";
@@ -9,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { moneyFor, savedDate } from "@/lib/format-calculation";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import type { Country, TaxProfile } from "@/tax/engine/types";
+import { CalculationExport } from "./CalculationExport";
 
 type HistoryItem = {
   id: string;
@@ -67,17 +67,17 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                     aria-label={"Select " + countries[item.country].label + " " + moneyFor(item.country, item.inputAmount) + " " + savedDate(item.createdAt)}
                     onChange={() => setSelected((current) => checked ? current.filter((id) => id !== item.id) : [...current, item.id])} />
                   <div className="min-w-0">
-                    <Link href={"/dashboard/" + item.id} className="font-bold hover:text-primary hover:underline">
+                    <p className="font-bold">
                       {countries[item.country].label} · {item.taxYear}
-                    </Link>
+                    </p>
                     <p className="text-sm text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt)}</p>
                     {item.notes && <p className="mt-1 truncate text-sm text-text-secondary">{item.notes}</p>}
-                    <Link href={"/dashboard/" + item.id} className="mt-1 inline-block text-sm text-primary hover:underline">View details and export PDF</Link>
                   </div>
                 </div>
-                <div className="text-sm sm:text-right">
+                <div className="space-y-1 text-sm sm:text-right">
                   <p className="font-mono font-bold text-primary">{moneyFor(item.country, item.netAnnual)} take-home / year</p>
-                  <p className="mt-1 text-text-secondary">{moneyFor(item.country, item.inputAmount)} input</p>
+                  <p className="text-text-secondary">{moneyFor(item.country, item.inputAmount)} input</p>
+                  <CalculationExport id={item.id} disabled={pending} />
                 </div>
               </Card>
             </li>

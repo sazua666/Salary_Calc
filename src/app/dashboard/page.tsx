@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requirePageUser } from "@/lib/server/access";
 import { listCalculations } from "@/lib/server/calculations";
-import { historyFiltersSchema } from "@/tax/engine/schemas";
+import { countries, countrySchema, historyFiltersSchema } from "@/tax/engine/schemas";
 import { HistoryList } from "./HistoryList";
 import { HistoryFilters } from "./HistoryFilters";
 
@@ -22,7 +22,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     country: query.country || undefined, taxYear: query.taxYear || undefined,
     profile: query.profile || undefined, page: query.page || undefined,
   });
-  const filters = parsed.success ? parsed.data : { page: 1 };
+  const filters = parsed.success ? parsed.data : { page: 1, country: countrySchema.safeParse(query.country).data };
   const history = await listCalculations(user.id, filters);
   const notice = typeof query.notice === "string" && Object.hasOwn(notices, query.notice) ? notices[query.notice] : undefined;
 
@@ -46,7 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       </header>
       {notice && <p role="status" className="text-sm text-text-secondary">{notice}</p>}
-      {!parsed.success && <p role="alert" className="text-sm text-critical">The filters were invalid. Showing all calculations.</p>}
+      {!parsed.success && <p role="alert" className="text-sm text-critical">Check the filter values and try again.</p>}
       <Card className="p-5">
         <HistoryFilters key={JSON.stringify(filters)} filters={filters} />
       </Card>
@@ -54,6 +54,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ? <HistoryList key={history.items.map((item) => item.id).join(",")} items={history.items} />
         : <Card className="p-7">
           <h2 className="text-lg font-bold">{filters.country || filters.taxYear || filters.profile || history.page > 1 ? "No matching calculations" : "No saved calculations yet"}</h2>
+          {filters.country && <p className="mt-1 text-sm text-text-secondary">No calculations match these filters for {countries[filters.country].label}.</p>}
           <Link href={filters.country || filters.taxYear || filters.profile ? "/dashboard" : "/salary-calculator"} className="mt-2 inline-block text-sm text-primary hover:underline">
             {filters.country || filters.taxYear || filters.profile ? "Clear filters" : "Open calculator"}
           </Link>

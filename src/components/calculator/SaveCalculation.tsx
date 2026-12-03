@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 export function SaveCalculation({ input, ruleId }: { input: CalculationInput; ruleId: string }) {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
-  const [id, setId] = useState("");
+  const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
   const attempt = useRef<{ id: string; notes: string } | null>(null);
 
@@ -21,7 +21,7 @@ export function SaveCalculation({ input, ruleId }: { input: CalculationInput; ru
     startTransition(async () => {
       try {
         const response = await saveCalculationAction({ requestId, ruleId, input, notes: text });
-        if (response.id) setId(response.id);
+        if (response.id) setSaved(true);
         else setError(response.error ?? "Unable to save. Try again.");
       } catch {
         setError("Unable to save. Check your connection and try again.");
@@ -29,8 +29,8 @@ export function SaveCalculation({ input, ruleId }: { input: CalculationInput; ru
     });
   }
 
-  if (id) {
-    return <p role="status" className="text-sm">Calculation saved. <Link className="text-primary underline" href={"/dashboard/" + id}>View in history</Link></p>;
+  if (saved) {
+    return <p role="status" className="text-sm">Calculation saved. <Link className="text-primary underline" href="/dashboard">View in history</Link></p>;
   }
   return (
     <div className="space-y-3">
