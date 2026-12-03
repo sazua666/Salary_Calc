@@ -4,6 +4,8 @@ SalaryCalc helps people understand how much of a salary may reach their bank acc
 
 Salary offers can be difficult to compare when tax brackets, allowances, and contributions differ between countries. SalaryCalc brings these inputs together so users can adjust a salary, see an immediate estimate, and save scenarios for later comparison.
 
+https://salary-calc-k2d0.onrender.com/salary-calculator
+
 ## Features
 
 - Estimate annual and monthly take-home pay using country-specific tax rules.
