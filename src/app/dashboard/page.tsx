@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requirePageUser } from "@/lib/server/access";
 import { listCalculations } from "@/lib/server/calculations";
-import { countries, historyFiltersSchema, profileLabels } from "@/tax/engine/schemas";
+import { historyFiltersSchema } from "@/tax/engine/schemas";
 import { HistoryList } from "./HistoryList";
+import { HistoryFilters } from "./HistoryFilters";
 
 const notices: Record<string, string> = {
   deleted: "Calculation deleted.",
@@ -32,7 +33,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     if (filters.profile) params.set("profile", filters.profile);
     return "/dashboard?" + params;
   }
-  const field = "w-full rounded-md border border-border-subtle bg-elevated p-2 text-sm";
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -48,27 +48,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {notice && <p role="status" className="text-sm text-text-secondary">{notice}</p>}
       {!parsed.success && <p role="alert" className="text-sm text-critical">The filters were invalid. Showing all calculations.</p>}
       <Card className="p-5">
-        <form action="/dashboard" className="grid items-end gap-3 sm:grid-cols-4">
-          <label className="space-y-1 text-sm font-semibold"><span>Country</span>
-            <select name="country" defaultValue={filters.country ?? ""} className={field}>
-              <option value="">All countries</option>
-              {Object.entries(countries).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
-            </select>
-          </label>
-          <label className="space-y-1 text-sm font-semibold"><span>Tax year</span>
-            <input type="text" name="taxYear" defaultValue={filters.taxYear ?? ""} maxLength={7} placeholder="2026 or 2026-27" className={field} />
-          </label>
-          <label className="space-y-1 text-sm font-semibold"><span>Tax profile</span>
-            <select name="profile" defaultValue={filters.profile ?? ""} className={field}>
-              <option value="">All profiles</option>
-              {Object.entries(profileLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}
-            </select>
-          </label>
-          <div className="flex items-center gap-3">
-            <Button type="submit">Filter</Button>
-            <Link href="/dashboard" className="text-sm text-text-secondary hover:underline">Clear</Link>
-          </div>
-        </form>
+        <HistoryFilters key={JSON.stringify(filters)} filters={filters} />
       </Card>
       {history.items.length
         ? <HistoryList key={history.items.map((item) => item.id).join(",")} items={history.items} />

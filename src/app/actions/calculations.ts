@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db } from "@/lib/db";
 import { requirePageUser, requireUser } from "@/lib/server/access";
 import { deleteCalculation, saveCalculation } from "@/lib/server/calculations";
 import { publicError, RequestError } from "@/lib/server/errors";
@@ -18,6 +20,21 @@ export async function saveCalculationAction(payload: SaveCalculationInput) {
     return { id: item.id };
   } catch (error) {
     return { error: publicError(error, "calculation.save").message };
+  }
+}
+
+export async function deleteSelectedCalculationsAction(ids: string[]) {
+  try {
+    const user = await requireUser();
+    const selected = z.array(recordIdSchema).min(1).max(20).parse(ids);
+    await enforceRateLimit("calculation-write", user.id, 40, 60);
+    const result = await db.salaryCalculation.deleteMany({
+      where: { userId: user.id, id: { in: selected } },
+    });
+    revalidatePath("/dashboard");
+    return { count: result.count };
+  } catch (error) {
+    return { error: publicError(error, "calculation.delete_selected").message };
   }
 }
 

@@ -6,6 +6,7 @@ import { requirePageUser } from "@/lib/server/access";
 import { getCalculation } from "@/lib/server/calculations";
 import { countries, profileLabels, recordIdSchema } from "@/tax/engine/schemas";
 import { DeleteForm } from "./DeleteForm";
+import { CalculationExport } from "./CalculationExport";
 
 export default async function CalculationDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageUser("/dashboard");
@@ -25,6 +26,11 @@ export default async function CalculationDetail({ params }: { params: Promise<{ 
         </div>
         <DeleteForm id={item.id} />
       </header>
+      <CalculationExport filename={"salarycalc-" + country + "-" + item.taxYear + "-" + item.id}>
+      <div>
+        <h2 className="text-xl font-bold">{countries[country].label} · {item.taxYear} · {profileLabels[item.profile]}</h2>
+        <p className="mt-1 text-sm text-text-secondary">Saved {savedDate(item.createdAt)}</p>
+      </div>
       <div className="grid gap-5 md:grid-cols-2">
         <Card className="space-y-3 p-6">
           <h2 className="text-xl font-bold">Saved inputs</h2>
@@ -57,6 +63,7 @@ export default async function CalculationDetail({ params }: { params: Promise<{ 
         <h2 className="text-xl font-bold">Breakdown</h2>
         <dl className="space-y-2 text-sm">{result.breakdown.map((line) => <Row key={line.id} label={line.name} value={money(line.amount)} />)}</dl>
       </Card>
+      </CalculationExport>
     </>
   );
 }
