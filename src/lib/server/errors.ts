@@ -44,8 +44,8 @@ export function apiError(error: unknown, event: string) {
 
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const expectedOrigin = new URL(process.env.AUTH_URL || request.url).origin;
-  if ((origin && origin !== expectedOrigin) || request.headers.get("sec-fetch-site") === "cross-site") {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if ((origin && URL.parse(origin)?.host !== host) || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new RequestError(403, "Cross-origin requests are forbidden.");
   }
 }

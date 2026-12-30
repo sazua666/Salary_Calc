@@ -123,13 +123,12 @@ Open <code>.env</code> and set the following values:
 ```env
 DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/salarycalc"
 AUTH_SECRET="paste-the-generated-secret-here"
-AUTH_URL="http://localhost:3000"
 SUPABASE_URL="https://YOUR_PROJECT.supabase.co"
 SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 SUPABASE_SECRET_KEY="sb_secret_..."
 ```
 
-Use your PostgreSQL username, password, port, and database name in <code>DATABASE_URL</code>. If you used the Docker command above, replace <code>YOUR_PASSWORD</code> with <code>postgres</code>. Percent-encode special characters in the username or password when needed. Keep <code>.env</code> private and keep <code>AUTH_URL</code> consistent with the address you open in your browser.
+Use your PostgreSQL username, password, port, and database name in <code>DATABASE_URL</code>. If you used the Docker command above, replace <code>YOUR_PASSWORD</code> with <code>postgres</code>. Percent-encode special characters in the username or password when needed. Keep <code>.env</code> private.
 
 Accounts use [Supabase Auth](https://supabase.com/docs/guides/auth). The calculator works without the three Supabase values, but signing in does not. In the Supabase dashboard:
 
