@@ -3,11 +3,13 @@
 import { isAuthApiError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
 import { loginDestination } from "@/lib/login-destination";
+import { requireUser } from "@/lib/server/access";
 import { emailSchema, linkTokenSchema, loginSchema, newPasswordSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";
 import { publicError, RequestError } from "@/lib/server/errors";
 import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
-import { isRefused, oneOffClient, visitorSession } from "@/lib/server/supabase";
+import { adminClient, isRefused, oneOffClient, visitorSession } from "@/lib/server/supabase";
 
 export type AccountFormState = { error?: string; sent?: boolean; linkUsed?: boolean };
 
@@ -115,6 +117,26 @@ export async function resetPasswordAction(_state: AccountFormState, form: FormDa
     return failure(error, "account.reset_password");
   }
   redirect("/login?notice=password");
+}
+
+export async function deleteAccountAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  try {
+    const user = await requireUser();
+    if (!user.authId) throw new RequestError(401, "Sign in to continue.");
+    await enforceRateLimit("account-delete", user.id, 5, 900);
+    const password = loginSchema.shape.password.safeParse(form.get("password"));
+    const check = password.success ? await oneOffClient().auth.signInWithPassword({ email: user.email, password: password.data }) : null;
+    if (check?.error && !isRefused(check.error)) throw check.error;
+    if (check?.data.user?.id !== user.authId) return { error: "That password is not correct. Your account was not deleted." };
+    // Saved calculations go with the account. If the second step fails, the visitor can still sign in and try again.
+    await db.user.deleteMany({ where: { id: user.id } });
+    const { error } = await adminClient().auth.admin.deleteUser(user.authId);
+    if (error) throw error;
+    await (await visitorSession()).auth.signOut({ scope: "local" });
+  } catch (error) {
+    return failure(error, "account.delete");
+  }
+  redirect("/login?notice=deleted");
 }
 
 export async function logoutAction() {

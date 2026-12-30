@@ -16,6 +16,7 @@ const headings: Record<AccountFormMode, { title: string; intro: string }> = {
 const notices: Record<string, string> = {
   confirmed: "Your email is confirmed. Sign in to continue.",
   password: "Your password was changed. Sign in with the new one.",
+  deleted: "Your account and saved calculations were deleted.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

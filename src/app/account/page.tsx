@@ -5,6 +5,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requirePageUser } from "@/lib/server/access";
+import { DeleteAccount } from "./DeleteAccount";
 
 export const metadata: Metadata = { title: "Account | SalaryCalc", robots: { index: false } };
 
@@ -31,6 +32,11 @@ export default async function AccountPage() {
         <h2 className="text-lg font-semibold">Change your password</h2>
         <p className="mb-5 mt-1 text-text-secondary">We email you a link, so only someone who can read your email can change it.</p>
         <Link href="/login?mode=reset&next=%2Faccount" className={buttonClass("outline")}>Get a password link</Link>
+      </Card>
+      <Card className="p-6">
+        <h2 className="text-lg font-semibold">Delete your account</h2>
+        <p className="mb-5 mt-1 text-text-secondary">This removes your account and all saved calculations. It cannot be undone.</p>
+        <DeleteAccount />
       </Card>
     </PageShell>
   );

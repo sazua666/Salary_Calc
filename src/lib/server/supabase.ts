@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 export const sessionCookie = "salarycalc-session";
 const sessionSeconds = 8 * 60 * 60;
 
-function setting(name: "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY") {
+function setting(name: "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY" | "SUPABASE_SECRET_KEY") {
   const value = process.env[name];
   if (!value) throw new Error(name + " is required");
   return value;
@@ -49,6 +49,9 @@ const noStorage = { auth: { persistSession: false, autoRefreshToken: false, dete
 
 /** Keeps its session in memory only, for steps that must not sign the visitor in. */
 export const oneOffClient = () => createClient(setting("SUPABASE_URL"), setting("SUPABASE_PUBLISHABLE_KEY"), noStorage);
+
+/** Full access to Supabase Auth. Used only to remove a deleted account. */
+export const adminClient = () => createClient(setting("SUPABASE_URL"), setting("SUPABASE_SECRET_KEY"), noStorage);
 
 /** True when Supabase refused the request itself, as opposed to being unreachable, broken or busy. */
 export function isRefused(error: unknown) {
