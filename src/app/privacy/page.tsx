@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Calculations and saved history",
-    body: "Estimates run in your browser. When you choose Save calculation, SalaryCalc stores the inputs, estimated result, tax rule version, timestamp, and any note in your private history. You can delete individual saved estimates from that history.",
+    body: "Estimates run in your browser. When you choose Save calculation, SalaryCalc stores the inputs, estimated result, tax rule version, timestamp, and any note in your private history. You can delete individual saved estimates from that history. They are stored in a Supabase database in the United States, and the site runs on Render, also in the United States.",
   },
   {
     title: "Links to a result",
@@ -21,7 +21,11 @@ const sections = [
   },
   {
     title: "Accounts and security",
-    body: "Accounts use an email address and a salted password hash. A session cookie keeps you signed in. Short-lived rate-limit records help protect accounts and the service. Calculator inputs do not require bank details, tax identification numbers, or payment information.",
+    body: "Accounts use an email address and a password. Supabase handles sign-in and stores the password only in hashed form. Brevo delivers the emails that confirm your address and reset your password. Neither email contains salary details. A session cookie keeps you signed in for up to eight hours. Short-lived rate-limit records help protect accounts and the service. Calculator inputs do not require bank details, tax identification numbers, or payment information.",
+  },
+  {
+    title: "Your data and your choices",
+    body: "When you are signed in, the Account page lets you download everything saved in your account as a JSON file, or delete the account. Deleting it removes your sign-in and all saved calculations at once and cannot be undone. Database backups kept by our hosting provider may hold a copy until they expire.",
   },
   {
     title: "External websites",
