@@ -5,7 +5,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requirePageUser } from "@/lib/server/access";
-import { DeleteAccount } from "./DeleteAccount";
+import { DeleteAccount } from "@/components/account/DeleteAccount";
 
 export const metadata: Metadata = { title: "Account | SalaryCalc", robots: { index: false } };
 

@@ -5,8 +5,8 @@ import { Card } from "@/components/ui/card";
 import { requirePageUser } from "@/lib/server/access";
 import { listCalculations } from "@/lib/server/calculations";
 import { countries, countrySchema, historyFiltersSchema } from "@/tax/engine/schemas";
-import { HistoryList } from "./HistoryList";
-import { HistoryFilters } from "./HistoryFilters";
+import { HistoryList } from "@/components/history/HistoryList";
+import { HistoryFilters } from "@/components/history/HistoryFilters";
 
 const notices: Record<string, string> = {
   deleted: "Deleted from your history.",

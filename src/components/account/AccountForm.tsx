@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { loginAction, registerAction, requestResetAction } from "@/app/actions/account";
-import { PasswordField } from "@/components/PasswordField";
+import { PasswordField } from "./PasswordField";
 import { Button } from "@/components/ui/button";
 
 export type AccountFormMode = "login" | "register" | "reset";

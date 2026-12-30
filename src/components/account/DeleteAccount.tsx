@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { deleteAccountAction } from "@/app/actions/account";
-import { PasswordField } from "@/components/PasswordField";
+import { PasswordField } from "./PasswordField";
 import { Button } from "@/components/ui/button";
 
 export function DeleteAccount() {

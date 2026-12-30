@@ -4,7 +4,7 @@ import { currentUser } from "@/lib/server/access";
 import { loginDestination } from "@/lib/login-destination";
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/card";
-import { AccountForm, type AccountFormMode } from "./AccountForm";
+import { AccountForm, type AccountFormMode } from "@/components/account/AccountForm";
 
 export const metadata: Metadata = { title: "Sign in | SalaryCalc", robots: { index: false } };
 

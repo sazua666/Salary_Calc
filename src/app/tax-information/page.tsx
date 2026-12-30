@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CountryRules } from "@/components/CountryRules";
+import { CountryRules } from "@/components/countries/CountryRules";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

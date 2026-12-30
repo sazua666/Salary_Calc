@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/card";
-import { LinkForm } from "./LinkForm";
+import { LinkForm } from "@/components/account/LinkForm";
 
 export const metadata: Metadata = { title: "Confirm | SalaryCalc", robots: { index: false }, referrer: "no-referrer" };
 

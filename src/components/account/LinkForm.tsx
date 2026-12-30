@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { confirmEmailAction, resetPasswordAction } from "@/app/actions/account";
-import { PasswordField } from "@/components/PasswordField";
+import { PasswordField } from "./PasswordField";
 import { Button } from "@/components/ui/button";
 
 export function LinkForm({ recovery, token }: { recovery: boolean; token: string }) {

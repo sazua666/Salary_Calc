@@ -4,9 +4,9 @@ import { ChevronLeft } from "lucide-react";
 import { requirePageUser } from "@/lib/server/access";
 import { getCalculation } from "@/lib/server/calculations";
 import { countries, profileLabels, recordIdSchema } from "@/tax/engine/schemas";
-import { DeleteForm } from "./DeleteForm";
-import { SavedCalculationDetails } from "../SavedCalculationDetails";
-import { SavedDate } from "../SavedDate";
+import { DeleteForm } from "@/components/history/DeleteForm";
+import { SavedCalculationDetails } from "@/components/history/SavedCalculationDetails";
+import { SavedDate } from "@/components/history/SavedDate";
 
 export default async function CalculationDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageUser("/dashboard");

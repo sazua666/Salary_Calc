@@ -7,7 +7,7 @@ import { requirePageUser } from "@/lib/server/access";
 import { getCalculationsForComparison } from "@/lib/server/calculations";
 import { countries, profileLabels, recordIdSchema } from "@/tax/engine/schemas";
 import type { CalculationResult } from "@/tax/engine/types";
-import { SavedDate } from "../SavedDate";
+import { SavedDate } from "@/components/history/SavedDate";
 
 const metrics = [
   ["netAnnual", "Annual take-home"], ["netMonthly", "Monthly take-home"], ["grossAnnual", "Gross income"],

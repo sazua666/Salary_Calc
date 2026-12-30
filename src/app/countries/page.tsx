@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IncomeChart, TaxShareChart } from "@/components/charts/CountryCharts";
-import { CountryRules } from "@/components/CountryRules";
+import { IncomeChart, TaxShareChart } from "@/components/countries/CountryCharts";
+import { CountryRules } from "@/components/countries/CountryRules";
 import { PageHeader, PageShell, SectionHeading } from "@/components/layout/PageShell";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
