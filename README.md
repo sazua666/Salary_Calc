@@ -148,7 +148,7 @@ The address in <code>src/lib/site.ts</code> is used for canonical links, the sit
 Accounts use [Supabase Auth](https://supabase.com/docs/guides/auth). The calculator works without the three Supabase values, but signing in does not. In the Supabase dashboard:
 
 1. Under **Authentication → URL Configuration**, set the Site URL to the address of the app.
-2. Under **Authentication → Sign In / Providers → Email**, keep **Confirm email** on and set the minimum password length to 12.
+2. Under **Authentication → Sign In / Providers → Email**, keep **Confirm email** on and set the minimum password length to 8.
 3. Under **Authentication → Emails → Templates**, point the links at the app. The page they open asks for a click, so mail scanners cannot use up a link.
 
 | Template | Link address |
