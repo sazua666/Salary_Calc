@@ -40,12 +40,12 @@ export function CustomSalaryCalculator({ rules, today, signedIn, quick, country 
         </p>
       )}
       {/* A new link starts a fresh form. */}
-      <CalculatorForm key={shared} initial={start ?? initialForm(rules, country ?? rules[0].country, today)} rules={rules} today={today} signedIn={signedIn} quick={quick} />
+      <CalculatorForm key={shared} initial={start ?? initialForm(rules, country ?? rules[0].country, today)} rules={rules} today={today} signedIn={signedIn} quick={quick} country={country} />
     </>
   );
 }
 
-function CalculatorForm({ initial, rules, today, signedIn, quick }: Props & { initial: FormState }) {
+function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageCountry }: Props & { initial: FormState }) {
   const [form, setForm] = useState(initial);
   const [schedule, setSchedule] = useState<"monthly" | "biweekly">("monthly");
   const update = (change: Partial<FormState>) => setForm((current) => ({ ...current, ...change }));
@@ -96,6 +96,8 @@ function CalculatorForm({ initial, rules, today, signedIn, quick }: Props & { in
           <Segmented label="Country" value={country} onChange={(option) => setForm(initialForm(rules, option, today))}
             options={(Object.keys(countries) as Country[]).filter((key) => rules.some((rule) => rule.country === key)).map((option) => ({
               value: option,
+              // On a country page the heading, rules and questions change with the calculator.
+              href: pageCountry && "/salary-calculator/" + option,
               content: (
                 <>
                   <Flag country={option} />
