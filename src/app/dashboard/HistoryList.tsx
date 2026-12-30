@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteSelectedCalculationsAction } from "@/app/actions/calculations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useTimeZone } from "@/hooks/useTimeZone";
 import { moneyFor, savedDate } from "@/lib/format-calculation";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import type { Country, TaxProfile } from "@/tax/engine/types";
@@ -26,6 +27,7 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const router = useRouter();
+  const timeZone = useTimeZone();
 
   function deleteSelected() {
     if (!window.confirm("Delete " + selected.length + " selected calculation(s) from your history?")) return;
@@ -64,13 +66,13 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                 <div className="flex min-w-0 items-start gap-4">
                   <input className="checkbox" type="checkbox" name="id" value={item.id}
                     checked={checked} disabled={pending}
-                    aria-label={"Select " + countries[item.country].label + " " + moneyFor(item.country, item.inputAmount) + " " + savedDate(item.createdAt)}
+                    aria-label={"Select " + countries[item.country].label + " " + moneyFor(item.country, item.inputAmount) + " " + savedDate(item.createdAt, timeZone)}
                     onChange={() => setSelected((current) => checked ? current.filter((id) => id !== item.id) : [...current, item.id])} />
                   <div className="min-w-0">
                     <p className="font-semibold">
                       {countries[item.country].label} · {item.taxYear}
                     </p>
-                    <p className="text-sm text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt)}</p>
+                    <p className="text-sm text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt, timeZone)}</p>
                     {item.notes && <p className="mt-1 truncate text-sm text-text-secondary">{item.notes}</p>}
                   </div>
                 </div>

@@ -6,6 +6,6 @@ export function moneyFor(country: Country, value: number) {
   return new Intl.NumberFormat(locale, { style: "currency", currency }).format(value);
 }
 
-export function savedDate(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso));
+export function savedDate(iso: string, timeZone?: string) {
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone }).format(new Date(iso));
 }

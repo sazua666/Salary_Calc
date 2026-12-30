@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { moneyFor, savedDate } from "@/lib/format-calculation";
+import { moneyFor } from "@/lib/format-calculation";
 import { requirePageUser } from "@/lib/server/access";
 import { getCalculationsForComparison } from "@/lib/server/calculations";
 import { countries, profileLabels, recordIdSchema } from "@/tax/engine/schemas";
 import type { CalculationResult } from "@/tax/engine/types";
+import { SavedDate } from "../SavedDate";
 
 const metrics = [
   ["netAnnual", "Annual take-home"], ["netMonthly", "Monthly take-home"], ["grossAnnual", "Gross income"],
@@ -36,7 +37,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   <Link href={"/dashboard/" + item.id} className="text-primary hover:underline">
                     {countries[item.country].label} · {item.taxYear}
                   </Link>
-                  <div className="mt-1 font-normal text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt)}</div>
+                  <div className="mt-1 font-normal text-text-secondary">{profileLabels[item.profile]} · <SavedDate iso={item.createdAt} /></div>
                 </th>
               ))}
             </tr>
