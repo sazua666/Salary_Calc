@@ -31,7 +31,7 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <PolicyPage eyebrow="Terms of use" title="Use SalaryCalc" accent="with confidence." effective="September 16, 2026" sections={sections}
+    <PolicyPage title="Use SalaryCalc with confidence." effective="September 16, 2026" sections={sections}
       intro="A clear summary of what the calculator is for and how to use its estimates responsibly." />
   );
 }

@@ -19,13 +19,13 @@ type Props = { params: Promise<{ country: string }> };
 type Example = { salary: string; year: string; keep: (profile: TaxProfile) => string };
 
 const content: Record<Country, {
-  title: string; description: string; heading: string; accent: string; intro: string;
+  title: string; description: string; heading: string; intro: string;
   questions: { q: string; a: (example: Example) => string }[];
 }> = {
   india: {
     title: "India In-Hand Salary Calculator",
     description: "Turn your CTC or gross salary into in-hand pay per month, under the new or old tax regime, with income tax, cess, PF, 80C and HRA.",
-    heading: "India Salary Calculator,", accent: "From CTC to In-Hand.",
+    heading: "India salary calculator",
     intro: "See your monthly in-hand salary under the new or old tax regime, with income tax, cess and PF shown line by line.",
     questions: [
       {
@@ -41,7 +41,7 @@ const content: Record<Country, {
   usa: {
     title: "US Take-Home Pay Calculator",
     description: "Work out your US take-home pay per year and per paycheck after federal income tax, Social Security and Medicare, for every filing status.",
-    heading: "US Salary Calculator,", accent: "After Federal Taxes.",
+    heading: "US salary calculator",
     intro: "See your pay after federal income tax, Social Security and Medicare, per year, per month or per biweekly paycheck.",
     questions: [
       {
@@ -57,7 +57,7 @@ const content: Record<Country, {
   uk: {
     title: "UK Take-Home Pay Calculator",
     description: "Work out your UK take-home pay per year and per month after Income Tax and National Insurance, in England, Wales, Northern Ireland or Scotland.",
-    heading: "UK Salary Calculator,", accent: "After Tax and NI.",
+    heading: "UK salary calculator",
     intro: "See your pay after Income Tax and National Insurance, including the lower Personal Allowance on high incomes.",
     questions: [
       {
@@ -110,19 +110,19 @@ export default async function CountryCalculatorPage(props: Props) {
           ))}
         </ol>
       </nav>
-      <PageHeader eyebrow={label + (rule ? " " + rule.taxYear : "")} title={page.heading} accent={page.accent}>{page.intro}</PageHeader>
+      <PageHeader title={page.heading + (rule ? ", " + rule.taxYear : "")}>{page.intro}</PageHeader>
       <Calculator country={country} />
 
       {rule && example && (
         <>
-          <section className="mx-auto max-w-6xl pt-16">
+          <section className="pt-16">
             <SectionHeading title={"The rules used for " + rule.taxYear} />
             <div className="grid gap-5 lg:grid-cols-2">
               <CountryRuleCard rule={rule} />
               <ShareKept rule={rule} />
             </div>
           </section>
-          <section className="mx-auto max-w-3xl pt-16">
+          <section className="max-w-3xl pt-16">
             <SectionHeading title="Common questions" />
             <div className="space-y-4">
               {page.questions.map(({ q, a }) => (

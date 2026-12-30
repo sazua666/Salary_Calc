@@ -39,7 +39,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <PolicyPage eyebrow="Privacy" title="Your information," accent="kept simple." effective="December 31, 2026" sections={sections}
+    <PolicyPage title="Your information, kept simple." effective="December 31, 2026" sections={sections}
       intro="Use the calculator without an account, or sign in to keep a private calculation history." />
   );
 }

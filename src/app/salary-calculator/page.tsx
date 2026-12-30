@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 export default function SalaryCalculatorPage() {
   return (
     <PageShell>
-      <PageHeader eyebrow="Global salary calculator" title="What Do You Actually" accent="Take Home?">
-        Tailor income, variable pay, and payroll deductions to see a take-home estimate built around your situation.
+      <PageHeader title="What do you actually take home?">
+        A salary calculator for India, the US and the UK. Change any figure and the breakdown updates as you type.
       </PageHeader>
       <Calculator />
-      <section className="mx-auto max-w-6xl pt-16">
+      <section className="pt-16">
         <SectionHeading title="Salary calculators by country" />
         <CountryLinks />
       </section>

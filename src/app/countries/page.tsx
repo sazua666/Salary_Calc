@@ -24,14 +24,14 @@ export default async function CountriesPage() {
   const rules = await currentRules();
   return (
     <PageShell>
-      <PageHeader eyebrow="Supported countries" title="Global Tax," accent="Locally Understood.">
+      <PageHeader title="Global tax, locally understood.">
         Every country has its own tax system. SalaryCalc applies each government’s published rules to estimate what you keep.
       </PageHeader>
       <CountryRules rules={rules} />
 
       <section className="pt-16">
         <SectionHeading title="Income and tax compared" />
-        <div className={rules.length > 0 ? "grid gap-5 lg:grid-cols-2" : "mx-auto max-w-3xl"}>
+        <div className={rules.length > 0 ? "grid gap-5 lg:grid-cols-2" : "max-w-3xl"}>
           <IncomeChart />
           {rules.length > 0 && <TaxShareChart data={taxShares(rules)} basis={rules.map(ruleBasis).join(", ")} />}
         </div>
@@ -53,11 +53,11 @@ export default async function CountriesPage() {
       </section>
 
       <section className="pt-16">
-        <Card className="p-6 text-center sm:p-8">
+        <Card className="p-6 sm:p-8">
           <h2 className="text-xl font-semibold">More countries are planned</h2>
           <p className="mt-2 text-text-secondary">A country is added once its rules can be checked against official government sources.</p>
-          <ul className="mt-5 flex flex-wrap justify-center gap-3">
-            {planned.map((name) => <li key={name} className="rounded-full border border-border-subtle bg-elevated/50 px-4 py-2 text-sm text-text-secondary">{name}</li>)}
+          <ul className="mt-5 flex flex-wrap gap-3">
+            {planned.map((name) => <li key={name} className="rounded-md border border-border-subtle px-4 py-2 text-sm text-text-secondary">{name}</li>)}
           </ul>
         </Card>
       </section>
