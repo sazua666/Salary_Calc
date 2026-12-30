@@ -126,7 +126,8 @@ function CalculatorForm({ initial, rules, today, signedIn, quick }: Props & { in
                 <MoneyField label="Annual taxable bonus" value={form.bonus} onChange={(value) => update({ bonus: value })} symbol={symbol}
                   error={fieldError("bonus", MAX_AMOUNT - basePay)} />
                 <MoneyField label="Other annual payroll deductions" value={form.deductions} onChange={(deductions) => update({ deductions })} symbol={symbol}
-                  error={fieldError("additionalDeductions", basePay + bonus)} />
+                  error={fieldError("additionalDeductions", basePay + bonus)
+                    ?? (result && result.netAnnual < 0 ? "Deductions are larger than your pay after tax." : undefined)} />
                 <SelectField label="Display take-home by" value={schedule} onChange={(value) => setSchedule(value as "monthly" | "biweekly")}>
                   <option value="monthly">Month</option>
                   <option value="biweekly">Two weeks</option>
