@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Page not found | SalaryCalc", robots: { index: false } };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
 export default function NotFound() {
   return (

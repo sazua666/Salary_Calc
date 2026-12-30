@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | SalaryCalc",
-  description: "Learn how SalaryCalc handles your information.",
+  title: "Privacy Policy",
+  description: "What SalaryCalc stores, what stays in your browser, and how to download or delete your data.",
 };
 
 const sections = [

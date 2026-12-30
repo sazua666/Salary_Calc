@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/card";
 import { currentRules } from "@/lib/server/current-rules";
 
 export const metadata: Metadata = {
-  title: "Tax Information | SalaryCalc",
-  description: "A plain-language overview of the tax assumptions used by SalaryCalc for India, the USA, and the UK.",
+  title: "Current Tax Rates for India, the US and the UK",
+  description: "The income tax bands, standard deductions and payroll contributions SalaryCalc uses for India, the US and the UK, each linked to its official source.",
 };
 
 const steps = [

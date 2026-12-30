@@ -13,8 +13,8 @@ import { countries, profileLabels } from "@/tax/engine/schemas";
 import type { TaxRuleSet } from "@/tax/engine/types";
 
 export const metadata: Metadata = {
-  title: "Countries — Supported Tax Jurisdictions | SalaryCalc",
-  description: "SalaryCalc supports India, USA, and UK salary and tax calculations with official government-sourced rules.",
+  title: "Compare Take-Home Pay in India, the US and the UK",
+  description: "See how much of a salary you keep in India, the US and the UK, with current tax bands, deductions and income per person side by side.",
 };
 
 const examples = {

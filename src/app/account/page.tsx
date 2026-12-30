@@ -8,7 +8,7 @@ import { requirePageUser } from "@/lib/server/access";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 import { UsernameForm } from "@/components/account/UsernameForm";
 
-export const metadata: Metadata = { title: "Account | SalaryCalc", robots: { index: false } };
+export const metadata: Metadata = { title: "Account", robots: { index: false } };
 
 export default async function AccountPage() {
   const user = await requirePageUser("/account");

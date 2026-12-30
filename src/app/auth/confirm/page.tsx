@@ -3,7 +3,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/card";
 import { LinkForm } from "@/components/account/LinkForm";
 
-export const metadata: Metadata = { title: "Confirm | SalaryCalc", robots: { index: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Confirm", robots: { index: false }, referrer: "no-referrer" };
 
 /** Opened from an email. Nothing happens until the button is pressed, because mail scanners open links too. */
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

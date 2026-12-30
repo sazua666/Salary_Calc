@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/card";
 import { Flag } from "@/components/ui/flag";
 
 export const metadata: Metadata = {
-  title: "How It Works — SalaryCalc",
-  description: "Understand how SalaryCalc calculates your take-home pay, taxes, and deductions using official tax rules.",
+  title: "How Your Take-Home Pay Is Calculated",
+  description: "Step by step from gross salary or CTC to take-home pay: tax bands, standard deductions, PF, Social Security, Medicare and National Insurance explained.",
 };
 
 const steps = [

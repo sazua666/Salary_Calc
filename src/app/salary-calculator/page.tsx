@@ -3,8 +3,8 @@ import { Calculator } from "@/components/calculator/Calculator";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
 
 export const metadata: Metadata = {
-  title: "Salary Calculator — Calculate Your Take-Home Pay | SalaryCalc",
-  description: "Enter your salary or CTC and instantly see your take-home pay, taxes, and deductions for India, USA, and UK.",
+  title: "Salary Calculator: Work Out Your Take-Home Pay",
+  description: "Enter your salary, bonus and deductions to see your take-home pay per year and per month, with every tax and contribution listed. For India, the US and the UK.",
 };
 
 export default function SalaryCalculatorPage() {

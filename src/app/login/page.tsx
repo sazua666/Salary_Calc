@@ -6,7 +6,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/card";
 import { AccountForm, type AccountFormMode } from "@/components/account/AccountForm";
 
-export const metadata: Metadata = { title: "Sign in | SalaryCalc", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 const headings: Record<AccountFormMode, { title: string; intro: string }> = {
   login: { title: "Sign in", intro: "Save and compare your salary estimates across tax years." },

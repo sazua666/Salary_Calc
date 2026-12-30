@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | SalaryCalc",
-  description: "Terms for using SalaryCalc.",
+  title: "Terms of Use",
+  description: "What the SalaryCalc calculator is for, and how to use its estimates responsibly.",
 };
 
 const sections = [
