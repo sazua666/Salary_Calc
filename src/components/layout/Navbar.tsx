@@ -36,8 +36,8 @@ export function Navbar() {
     // Loaded in full ahead of the click. By default Next.js skips pages that the server renders per visit.
     <Link key={href} href={href} prefetch aria-current={path === href ? "page" : undefined} onClick={() => setMenuOpen(false)}
       className={cn("flex min-h-11 items-center gap-2.5 rounded-full border border-transparent px-4 text-sm font-medium text-text-primary transition-colors hover:bg-elevated",
-        path === href && "border-[var(--tint-border)] bg-[image:var(--tint)]")}>
-      <Icon size={18} aria-hidden="true" className={path === href ? "text-secondary" : undefined} />
+        path.startsWith(href) && "border-[var(--tint-border)] bg-[image:var(--tint)]")}>
+      <Icon size={18} aria-hidden="true" className={path.startsWith(href) ? "text-secondary" : undefined} />
       {label}
     </Link>
   ));
