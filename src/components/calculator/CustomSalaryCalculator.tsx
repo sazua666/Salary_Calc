@@ -155,8 +155,8 @@ function CalculatorForm({ initial, rules, today, signedIn, quick }: Props & { in
               </div>
               {isCtc && (
                 <p className="mt-3 text-sm text-text-secondary">
-                  PF-eligible wages set the employer share included in your package. Gratuity and non-cash parts, such as employer-paid
-                  insurance, are left out of pay and tax. Taxable perks, such as a company car, are not modelled.
+                  PF-eligible wages, usually basic pay plus DA, set the employer share included in your package. Gratuity and non-cash
+                  parts, such as employer-paid insurance, are left out of pay and tax. Taxable perks, such as a company car, are not modelled.
                 </p>
               )}
             </OptionalSection>

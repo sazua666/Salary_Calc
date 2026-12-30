@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChartColumn, ChevronRight, Info, TriangleAlert, TrendingUp } from "lucide-react";
+import { ChartColumn, ChevronRight, Info, TrendingUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { CalculationInput, CalculationResult } from "@/tax/engine/types";
 import { SaveCalculation } from "./SaveCalculation";
@@ -15,7 +15,7 @@ export function ResultPanel({ input, result, ruleId, schedule, format, pfMissing
   const perPeriod = result && format(schedule === "monthly" ? result.netMonthly : result.netAnnual / 26)
     + (schedule === "monthly" ? " per month" : " per two weeks");
   const summary = result
-    ? "Estimated take-home " + format(result.netAnnual) + " a year, " + perPeriod + "." + (pfMissing ? " Probably too high: employer PF has not been removed." : "")
+    ? "Estimated take-home " + format(result.netAnnual) + " a year, " + perPeriod + "." + (pfMissing ? " Employer PF is still included." : "")
     : "Correct the marked fields to see your result.";
   const inputKey = ruleId + JSON.stringify(input);
 
@@ -37,13 +37,7 @@ export function ResultPanel({ input, result, ruleId, schedule, format, pfMissing
               <ChartColumn size={22} aria-hidden="true" className="shrink-0" /> {perPeriod}
             </p>
             {pfMissing && (
-              <p className="mt-4 flex gap-3 rounded-xl border border-warning p-3 text-sm">
-                <TriangleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-warning" />
-                <span>
-                  <strong>This is probably too high.</strong> CTC usually includes employer PF, which has not been removed.
-                  Enter your PF-eligible wages, or 0 if your CTC has no employer PF.
-                </span>
-              </p>
+              <p className="mt-4 text-sm text-text-secondary">Employer PF is still included. Enter your PF-eligible wages, or 0 if your CTC has none.</p>
             )}
             <dl className="my-5 space-y-3.5 border-y border-border-subtle py-5">
               {result.breakdown.map((line) => (
