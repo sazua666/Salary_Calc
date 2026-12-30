@@ -75,7 +75,7 @@ export function CalculationExport({ id, disabled }: { id: string; disabled: bool
             <>
               <header>
                 <Logo />
-                <h2 className="mt-1 text-xl font-bold">{countries[item.country].label} · {item.taxYear}</h2>
+                <h2 className="mt-1 text-xl font-semibold">{countries[item.country].label} · {item.taxYear}</h2>
                 <p className="mt-1 text-sm text-text-secondary">{profileLabels[item.profile]} · Saved <SavedDate iso={item.createdAt} /></p>
               </header>
               <SavedCalculationDetails item={item} exportLayout />

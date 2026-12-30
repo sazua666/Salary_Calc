@@ -16,11 +16,11 @@ export default async function AccountPage() {
     <PageShell className="max-w-3xl space-y-6 pt-10 sm:pt-14">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Account</h1>
+          <h1 className="text-3xl font-medium tracking-[-0.02em]">Account</h1>
           <p className="mt-1 break-all text-sm text-text-secondary">{user.username && user.username + ", "}{user.email}</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">Calculation history</Link>
+          <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary hover:underline">Calculation history</Link>
           <form action={logoutAction}><Button variant="outline" type="submit">Sign out</Button></form>
         </div>
       </header>

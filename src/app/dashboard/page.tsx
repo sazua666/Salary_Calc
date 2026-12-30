@@ -37,12 +37,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Calculation history</h1>
+          <h1 className="text-3xl font-medium tracking-[-0.02em]">Calculation history</h1>
           <p className="mt-1 text-sm text-text-secondary">{user.username ?? user.email}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href="/salary-calculator" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">New calculation</Link>
-          <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">Account</Link>
+          <Link href="/salary-calculator" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary hover:underline">New calculation</Link>
+          <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary hover:underline">Account</Link>
           <form action={logoutAction}><Button variant="outline" type="submit">Sign out</Button></form>
         </div>
       </header>
@@ -54,17 +54,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {history.items.length
         ? <HistoryList key={history.items.map((item) => item.id).join(",")} items={history.items} />
         : <Card className="p-7">
-          <h2 className="text-lg font-bold">{filters.country || filters.taxYear || filters.profile || history.page > 1 ? "No matching calculations" : "No saved calculations yet"}</h2>
+          <h2 className="text-lg font-semibold">{filters.country || filters.taxYear || filters.profile || history.page > 1 ? "No matching calculations" : "No saved calculations yet"}</h2>
           {filters.country && <p className="mt-1 text-sm text-text-secondary">No calculations match these filters for {countries[filters.country].label}.</p>}
-          <Link href={filters.country || filters.taxYear || filters.profile ? "/dashboard" : "/salary-calculator"} className="mt-2 inline-block text-sm text-primary hover:underline">
+          <Link href={filters.country || filters.taxYear || filters.profile ? "/dashboard" : "/salary-calculator"} className="mt-2 inline-block text-sm text-secondary hover:underline">
             {filters.country || filters.taxYear || filters.profile ? "Clear filters" : "Open calculator"}
           </Link>
         </Card>}
       {(history.page > 1 || history.hasNext) && (
         <nav aria-label="History pages" className="flex min-h-11 items-center justify-center gap-6 text-sm">
-          {history.page > 1 && <Link className="text-primary hover:underline" href={pageLink(history.page - 1)}>Previous</Link>}
+          {history.page > 1 && <Link className="text-secondary hover:underline" href={pageLink(history.page - 1)}>Previous</Link>}
           <span>Page {history.page}</span>
-          {history.hasNext && history.page < 10000 && <Link className="text-primary hover:underline" href={pageLink(history.page + 1)}>Next</Link>}
+          {history.hasNext && history.page < 10000 && <Link className="text-secondary hover:underline" href={pageLink(history.page + 1)}>Next</Link>}
         </nav>
       )}
     </>

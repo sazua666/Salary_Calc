@@ -34,7 +34,7 @@ export function AccountForm({ mode, destination }: { mode: AccountFormMode; dest
   const { action: submitAction, submit, sent } = modes[mode];
   const [state, action, pending] = useActionState(submitAction, {});
   const linkTo = (target: AccountFormMode) => "/login?mode=" + target + "&next=" + encodeURIComponent(destination);
-  const linkClass = "inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline";
+  const linkClass = "inline-flex min-h-11 items-center text-sm font-semibold text-secondary hover:underline";
   if (state.sent) {
     return (
       <div className="space-y-4">
