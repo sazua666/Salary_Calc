@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "./db";
+import { db, isDuplicate } from "./db";
 import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { calculationInputSchema, calculationResultSchema, historyFiltersSchema, profileSchema, saveCalculationSchema } from "@/tax/engine/schemas";
 import type { SaveCalculationInput } from "@/tax/engine/types";
@@ -70,7 +70,7 @@ export async function saveCalculation(userId: string, raw: SaveCalculationInput)
     });
     return serializeDetail(row);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (isDuplicate(error)) {
       const winner = await db.salaryCalculation.findUnique({ where: byRequest });
       if (winner) return reuse(winner);
     }
