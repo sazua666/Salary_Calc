@@ -3,11 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-export default function DashboardError({ reset }: { reset: () => void }) {
+export default function DashboardError({ retry }: { retry: () => void }) {
   return (
     <Card className="p-6" role="alert">
       <h1 className="text-xl font-bold">History is temporarily unavailable</h1>
-      <Button className="mt-4" onClick={reset}>Try again</Button>
+      <Button className="mt-4" onClick={retry}>Try again</Button>
     </Card>
   );
 }
