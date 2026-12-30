@@ -8,11 +8,12 @@
     "start": "node server.mjs --production",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/tax/engine/calculateSalary.test.ts",
+    "test": "tsx --test src/tax/engine/calculateSalary.test.ts src/tax/default-rule.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:publish": "tsx prisma/publish-rule.ts",
     "db:role": "tsx prisma/set-role.ts"
   },
   "dependencies": {

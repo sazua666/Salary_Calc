@@ -11,11 +11,12 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - Estimate annual and monthly take-home pay using country-specific tax rules.
 - Choose an Indian tax regime, US filing status, or UK tax region.
 - Include bonuses, other payroll deductions, and optional Indian provident fund contributions.
+- Remove employer PF, gratuity, and other non-cash parts from an Indian CTC.
 - See an itemized breakdown and the source and version of the rules used.
 - Create an account to save calculations with notes, filter history, compare estimates, and delete entries.
 - Manage versioned tax configurations through the admin API.
 
-The seeded data covers India and the UK for 2025–26 and 2026–27, and the US for 2025 and 2026. Results are estimates for planning and education. Actual payroll may differ because personal circumstances and some deductions are outside the current model.
+The seeded data covers India and the UK for 2025–26 and 2026–27, and the US for 2025 to 2027. The calculator opens on the newest tax year already in effect. Results are estimates for planning and education. Actual payroll may differ because personal circumstances and some deductions are outside the current model.
 
 ## Screenshots
 
@@ -136,6 +137,13 @@ npm run db:seed
 ```
 
 The migration creates the database tables. The seed loads the initial country and tax-year rules and can be run again without overwriting existing versions.
+
+To replace the rules for a year that already exists, edit <code>prisma/tax-data.ts</code> and publish a new version. Saved calculations keep the version they used.
+
+```bash
+npm run db:publish -- india 2026-27        # shows what would change
+npm run db:publish -- india 2026-27 --yes  # publishes it
+```
 
 ### 5. Start the application
 

@@ -13,6 +13,10 @@ const indiaSurcharge = [
   { threshold: 10_000_000, rate: 0.15 },
   { threshold: 20_000_000, rate: 0.25 },
 ];
+// Annual PF wage ceilings. It rose from 15,000 to 25,000 a month on 17 September 2026 (S.O. 5109(E)).
+// 2026-27 uses the current ceiling for a full year. Checked 2026-12-30:
+// https://www.pib.gov.in/PressReleasePage.aspx?PRID=2311968
+const indiaPayroll = (pfAnnualCap: number) => ({ kind: "india" as const, employeePfRate: 0.12, employerPfRate: 0.12, pfAnnualCap });
 const indiaRules: TaxConfigurationInput = {
   country: "india",
   taxYear: "2026-27",
@@ -26,7 +30,7 @@ const indiaRules: TaxConfigurationInput = {
       old: { allowance: 50000, rebate: { threshold: 500000, limit: 12500, marginalRelief: false }, cess: 0.04,
         surcharge: [...indiaSurcharge, { threshold: 50_000_000, rate: 0.37 }] },
     },
-    payroll: { kind: "india", employeePfRate: 0.12, employerPfRate: 0.12, pfAnnualCap: 180000 },
+    payroll: indiaPayroll(300000),
   },
   brackets: {
     new: bands([400000, 800000, 1200000, 1600000, 2000000, 2400000], [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]),
@@ -35,37 +39,62 @@ const indiaRules: TaxConfigurationInput = {
 };
 
 const federalRates = [0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
-function usaRules(year: "2025" | "2026"): TaxConfigurationInput {
-  const current = year === "2026";
+const usaFigures = {
+  "2025": {
+    sourceUrl: "https://www.irs.gov/irb/2024-45_IRB", lastReviewed: "2026-12-03", socialSecurityCap: 176100,
+    allowance: { single: 15750, joint: 31500, separate: 15750, head: 23625 },
+    bands: {
+      single: [11925, 48475, 103350, 197300, 250525, 626350],
+      joint: [23850, 96950, 206700, 394600, 501050, 751600],
+      separate: [11925, 48475, 103350, 197300, 250525, 375800],
+      head: [17000, 64850, 103350, 197300, 250500, 626350],
+    },
+  },
+  "2026": {
+    sourceUrl: "https://www.irs.gov/irb/2025-45_IRB", lastReviewed: "2026-12-03", socialSecurityCap: 184500,
+    allowance: { single: 16100, joint: 32200, separate: 16100, head: 24150 },
+    bands: {
+      single: [12400, 50400, 105700, 201775, 256225, 640600],
+      joint: [24800, 100800, 211400, 403550, 512450, 768700],
+      separate: [12400, 50400, 105700, 201775, 256225, 384350],
+      head: [17700, 67450, 105700, 201750, 256200, 640600],
+    },
+  },
+  // Rev. Proc. 2026-35, sections 4.01 and 4.15. Wage base: SSA notice, Federal Register document 2026-21796.
+  "2027": {
+    sourceUrl: "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf", lastReviewed: "2026-12-30", socialSecurityCap: 192300,
+    allowance: { single: 16600, joint: 33200, separate: 16600, head: 24925 },
+    bands: {
+      single: [12800, 52025, 109125, 208325, 264550, 661375],
+      joint: [25600, 104050, 218250, 416650, 529100, 793650],
+      separate: [12800, 52025, 109125, 208325, 264550, 396825],
+      head: [18250, 69650, 109100, 208300, 264550, 661350],
+    },
+  },
+};
+function usaRules(year: keyof typeof usaFigures): TaxConfigurationInput {
+  const { sourceUrl, lastReviewed, socialSecurityCap, allowance, bands: limits } = usaFigures[year];
   return {
     country: "usa",
     taxYear: year,
     sourceName: "Internal Revenue Service",
-    sourceUrl: current ? "https://www.irs.gov/irb/2025-45_IRB" : "https://www.irs.gov/irb/2024-45_IRB",
+    sourceUrl,
     effectiveFrom: year + "-01-01",
-    lastReviewed: "2026-12-03",
+    lastReviewed,
     settings: {
       profiles: {
-        single: { allowance: current ? 16100 : 15750, additionalMedicareThreshold: 200000 },
-        joint: { allowance: current ? 32200 : 31500, additionalMedicareThreshold: 250000 },
-        separate: { allowance: current ? 16100 : 15750, additionalMedicareThreshold: 125000 },
-        head: { allowance: current ? 24150 : 23625, additionalMedicareThreshold: 200000 },
+        single: { allowance: allowance.single, additionalMedicareThreshold: 200000 },
+        joint: { allowance: allowance.joint, additionalMedicareThreshold: 250000 },
+        separate: { allowance: allowance.separate, additionalMedicareThreshold: 125000 },
+        head: { allowance: allowance.head, additionalMedicareThreshold: 200000 },
       },
-      payroll: {
-        kind: "usa", socialSecurityRate: 0.062, socialSecurityCap: current ? 184500 : 176100,
-        medicareRate: 0.0145, additionalMedicareRate: 0.009,
-      },
+      payroll: { kind: "usa", socialSecurityRate: 0.062, socialSecurityCap, medicareRate: 0.0145, additionalMedicareRate: 0.009 },
     },
-    brackets: current ? {
-      single: bands([12400, 50400, 105700, 201775, 256225, 640600], federalRates),
-      joint: bands([24800, 100800, 211400, 403550, 512450, 768700], federalRates),
-      separate: bands([12400, 50400, 105700, 201775, 256225, 384350], federalRates),
-      head: bands([17700, 67450, 105700, 201750, 256200, 640600], federalRates),
-    } : {
-      single: bands([11925, 48475, 103350, 197300, 250525, 626350], federalRates),
-      joint: bands([23850, 96950, 206700, 394600, 501050, 751600], federalRates),
-      separate: bands([11925, 48475, 103350, 197300, 250525, 375800], federalRates),
-      head: bands([17000, 64850, 103350, 197300, 250500, 626350], federalRates),
+    brackets: {
+      single: bands(limits.single, federalRates),
+      joint: bands(limits.joint, federalRates),
+      separate: bands(limits.separate, federalRates),
+      head: bands(limits.head, federalRates),
     },
   };
 }
@@ -97,6 +126,7 @@ export const seedConfigurations: TaxConfigurationInput[] = [
     ...indiaRules,
     taxYear: "2025-26", effectiveFrom: "2025-04-01",
     sourceUrl: "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+    settings: { ...indiaRules.settings, payroll: indiaPayroll(180000) },
   },
-  usaRules("2026"), usaRules("2025"), ukRules("2026-27"), ukRules("2025-26"),
+  usaRules("2027"), usaRules("2026"), usaRules("2025"), ukRules("2026-27"), ukRules("2025-26"),
 ];

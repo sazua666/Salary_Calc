@@ -22,7 +22,9 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
     : 0;
   const employerContributions = payroll.kind === "india" ? roundMoney(pfWages * payroll.employerPfRate) : 0;
   const employeeContributions = payroll.kind === "india" ? roundMoney(pfWages * payroll.employeePfRate) : 0;
-  const grossAnnual = roundMoney(input.salary + input.bonus - (input.salaryBasis === "ctc" ? employerContributions : 0));
+  const { gratuity = 0, otherNonCash = 0 } = input.ctcParts ?? {};
+  const nonCashAnnual = input.salaryBasis === "ctc" ? employerContributions + gratuity + otherNonCash : 0;
+  const grossAnnual = roundMoney(input.salary + input.bonus - nonCashAnnual);
   const allowance = payroll.kind === "uk"
     ? Math.max(0, profile.allowance - Math.max(0, grossAnnual - payroll.taperStart) * payroll.taperRate)
     : profile.allowance;
@@ -54,6 +56,8 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
   if (input.salaryBasis === "ctc" && employerContributions > 0) {
     line("employer-pf", "Employer PF included in CTC", employerContributions, false);
   }
+  if (gratuity > 0) line("gratuity", "Gratuity included in CTC", gratuity, false);
+  if (otherNonCash > 0) line("non-cash", "Other non-cash CTC parts", otherNonCash, false);
   if (payroll.kind === "india") {
     line("tax", "Income tax after rebate", incomeAfterRebate);
     if (taxWithSurcharge > incomeAfterRebate) line("surcharge", "Surcharge", taxWithSurcharge - incomeAfterRebate);

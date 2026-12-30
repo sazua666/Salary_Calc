@@ -12,8 +12,26 @@ function estimate(input: CalculationInput) {
 }
 
 test("every seeded year passes the publication validator", () => {
-  assert.equal(seedConfigurations.length, 6);
+  assert.equal(seedConfigurations.length, 7);
   for (const config of seedConfigurations) assert.doesNotThrow(() => taxConfigurationSchema.parse(config));
+});
+
+test("published take-home figures stay fixed", () => {
+  const cases: [CalculationInput, number][] = [
+    [{ country: "india", taxYear: "2026-27", profile: "new", salary: 2400000 }, 2107500],
+    [{ country: "india", taxYear: "2026-27", profile: "new", salary: 1275000 }, 1275000],
+    [{ country: "india", taxYear: "2026-27", profile: "new", salary: 1285000 }, 1274600],
+    [{ country: "india", taxYear: "2026-27", profile: "new", salary: 6000000 }, 4447020],
+    [{ country: "india", taxYear: "2026-27", profile: "old", salary: 6000000 }, 4172460],
+    [{ country: "usa", taxYear: "2026", profile: "single", salary: 120000 }, 93250],
+    [{ country: "uk", taxYear: "2026-27", profile: "standard", salary: 80000 }, 56957.4],
+  ];
+  for (const [input, netAnnual] of cases) {
+    assert.equal(estimate(input).netAnnual, netAnnual, input.country + " " + input.profile + " " + input.salary);
+  }
+  const relief = estimate({ country: "india", taxYear: "2026-27", profile: "new", salary: 1285000 });
+  assert.equal(relief.breakdown.find((line) => line.id === "tax")?.amount, 10000);
+  assert.equal(relief.breakdown.find((line) => line.id === "cess")?.amount, 400);
 });
 
 test("India uses the selected regime, rebate and marginal relief before cess", () => {
@@ -25,14 +43,41 @@ test("India uses the selected regime, rebate and marginal relief before cess", (
 });
 
 test("India uses wage cap and removes employer PF from CTC exactly once", () => {
-  const result = estimate({
-    country: "india", profile: "new", taxYear: "2026-27", salary: 1200000,
+  const input = {
+    country: "india", profile: "new", salary: 1200000,
     salaryBasis: "ctc", bonus: 50000, pf: { annualWages: 450000, capped: true },
-  });
-  assert.equal(result.grossAnnual, 1228400);
-  assert.equal(result.employeeContributions, 21600);
-  assert.equal(result.employerContributions, 21600);
-  assert.equal(result.netAnnual, 1206800);
+  } as const;
+  const earlier = estimate({ ...input, taxYear: "2025-26" });
+  assert.equal(earlier.grossAnnual, 1228400);
+  assert.equal(earlier.employeeContributions, 21600);
+  assert.equal(earlier.employerContributions, 21600);
+  assert.equal(earlier.netAnnual, 1206800);
+  // The ceiling is 25,000 a month in 2026-27, so 12% of 300,000 on each side.
+  const current = estimate({ ...input, taxYear: "2026-27" });
+  assert.equal(current.employerContributions, 36000);
+  assert.equal(current.grossAnnual, 1214000);
+  assert.equal(current.netAnnual, 1178000);
+});
+
+test("India removes gratuity and other non-cash parts from CTC", () => {
+  const input = {
+    country: "india", profile: "new", taxYear: "2026-27", salary: 2000000, salaryBasis: "ctc",
+    pf: { annualWages: 800000, capped: true }, ctcParts: { gratuity: 38480, otherNonCash: 20000 },
+  } as const;
+  const result = estimate(input);
+  assert.equal(result.grossAnnual, 2000000 - 36000 - 38480 - 20000);
+  assert.equal(result.breakdown.find((line) => line.id === "gratuity")?.amount, 38480);
+  assert.equal(result.breakdown.find((line) => line.id === "non-cash")?.amount, 20000);
+  const issue = (value: unknown) => calculationInputSchema.safeParse(value).error?.issues[0]?.path[0];
+  assert.equal(issue({ ...input, ctcParts: { gratuity: 1200001 } }), "ctcParts");
+  assert.equal(issue({ ...input, salaryBasis: "gross" }), "salaryBasis");
+  assert.equal(issue({ ...input, additionalDeductions: 2000001 }), "additionalDeductions");
+});
+
+test("inputs saved before CTC parts existed still parse and calculate the same", () => {
+  const saved = JSON.parse('{"country":"india","taxYear":"2025-26","profile":"new","salary":1200000,"bonus":50000,"additionalDeductions":0,"salaryBasis":"ctc","pf":{"annualWages":450000,"capped":true}}');
+  assert.deepEqual(calculationInputSchema.parse(saved), saved);
+  assert.equal(estimate(saved).netAnnual, 1206800);
 });
 
 test("India caps the surcharge rise immediately above the 5 million threshold", () => {
@@ -53,6 +98,28 @@ test("US selects the year and filing status and caps Social Security", () => {
   assert.equal(estimate({ ...base, salary: 250000 }).socialTaxes, 15514);
 });
 
+test("US 2027 matches the cumulative tax printed in Rev. Proc. 2026-35", () => {
+  // [profile, standard deduction, taxable income at the start of a band, tax at that point]
+  const rows: ["single" | "joint" | "separate" | "head", number, [number, number][]][] = [
+    ["joint", 33200, [[25600, 2560], [104050, 11974], [218250, 37098], [416650, 84714], [529100, 120698], [793650, 213290.5]]],
+    ["head", 24925, [[18250, 1825], [69650, 7993], [109100, 16672], [208300, 40480], [264550, 58480], [661350, 197360]]],
+    ["single", 16600, [[12800, 1280], [52025, 5987], [109125, 18549], [208325, 42357], [264550, 60349], [661375, 199237.75]]],
+    ["separate", 16600, [[12800, 1280], [52025, 5987], [109125, 18549], [208325, 42357], [264550, 60349], [396825, 106645.25]]],
+  ];
+  for (const [profile, deduction, points] of rows) {
+    for (const [taxable, tax] of points) {
+      const result = estimate({ country: "usa", taxYear: "2027", profile, salary: taxable + deduction });
+      assert.equal(result.taxableIncome, taxable, profile);
+      assert.equal(result.incomeTax, tax, profile + " " + taxable);
+    }
+    // 37% applies above the last threshold.
+    const [top, topTax] = points[5];
+    assert.equal(estimate({ country: "usa", taxYear: "2027", profile, salary: top + deduction + 1000 }).incomeTax, topTax + 370);
+  }
+  const line = estimate({ country: "usa", taxYear: "2027", profile: "single", salary: 200000 }).breakdown.find((item) => item.id === "social-security");
+  assert.equal(line?.amount, 11922.6);
+});
+
 test("UK tapers the allowance and uses Scottish bands only for Scottish taxpayers", () => {
   const base = { country: "uk", profile: "standard", taxYear: "2026-27" } as const;
   const result = estimate({ ...base, salary: 110000 });
@@ -65,7 +132,7 @@ test("UK tapers the allowance and uses Scottish bands only for Scottish taxpayer
 test("the calculator rejects invalid amounts and totals zero income safely", () => {
   const input = { country: "usa", profile: "single", taxYear: "2026", salary: 0 } as const;
   assert.equal(estimate(input).effectiveTaxRate, 0);
-  assert.ok(!calculationInputSchema.safeParse({ ...input, salary: -1 }).success);
+  assert.deepEqual(calculationInputSchema.safeParse({ ...input, salary: -1 }).error?.issues.map((issue) => issue.path[0]), ["salary"]);
   assert.ok(!calculationInputSchema.safeParse({ ...input, salary: 10.001 }).success);
   assert.ok(!calculationInputSchema.safeParse({ ...input, profile: "old" }).success);
 });

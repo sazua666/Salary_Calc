@@ -13,7 +13,7 @@ export function LiveVisitorCount({ className }: { className?: string }) {
     statusText = "Reconnecting...";
     statusColor = "bg-[var(--critical)]";
   } else if (isConnected) {
-    statusText = `${count.toLocaleString()} live visitors`;
+    statusText = `${count.toLocaleString()} live ${count === 1 ? "visitor" : "visitors"}`;
     statusColor = "bg-[var(--primary)]";
   }
 

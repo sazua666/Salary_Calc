@@ -17,7 +17,12 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
             <Row label="Bonus" value={money(input.bonus)} />
             <Row label="Other payroll deductions" value={money(input.additionalDeductions)} />
             {input.pf && <Row label={input.pf.capped ? "PF wages (cap applied in estimate)" : "PF wages"} value={money(input.pf.annualWages)} />}
+            {!!input.ctcParts?.gratuity && <Row label="Gratuity in CTC" value={money(input.ctcParts.gratuity)} />}
+            {!!input.ctcParts?.otherNonCash && <Row label="Other non-cash CTC parts" value={money(input.ctcParts.otherNonCash)} />}
           </dl>
+          {input.salaryBasis === "ctc" && !input.pf && (
+            <p className="text-sm text-text-secondary">Employer PF was not entered, so this estimate is probably too high.</p>
+          )}
           {item.notes && <p className="whitespace-pre-wrap break-words border-t border-border-subtle pt-3 text-sm">{item.notes}</p>}
         </Card>
         <Card className="min-w-0 space-y-3 p-6">

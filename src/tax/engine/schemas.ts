@@ -4,7 +4,7 @@ export const countrySchema = z.enum(["india", "usa", "uk"]);
 export const taxYearSchema = z.string().regex(/^20\d{2}(?:-\d{2})?$/);
 export const recordIdSchema = z.cuid();
 export const MAX_AMOUNT = 1_000_000_000;
-const money = z.number().min(0).max(MAX_AMOUNT).refine((value) =>
+const money = z.number("Enter a number").min(0, "Amount cannot be negative").max(MAX_AMOUNT, "Amount is too large").refine((value) =>
   Math.abs(value - Math.round(value * 100) / 100) < 1e-9,
   "Use at most two decimal places",
 );
@@ -49,6 +49,8 @@ export const calculationInputSchema = z.strictObject({
   additionalDeductions: money.default(0),
   salaryBasis: z.enum(["gross", "ctc"]).default("gross"),
   pf: z.strictObject({ annualWages: money, capped: z.boolean() }).optional(),
+  // Optional so that calculations saved before these fields existed still parse.
+  ctcParts: z.strictObject({ gratuity: money.default(0), otherNonCash: money.default(0) }).optional(),
 }).superRefine((value, ctx) => {
   if (!matchesCountryYear(value.country, value.taxYear)) {
     ctx.addIssue({ code: "custom", path: ["taxYear"], message: "Tax year does not match the country" });
@@ -56,14 +58,26 @@ export const calculationInputSchema = z.strictObject({
   if (!matchesCountryProfile(value.country, value.profile)) {
     ctx.addIssue({ code: "custom", path: ["profile"], message: "Tax profile does not match the country" });
   }
-  if (value.salary + value.bonus > MAX_AMOUNT || value.additionalDeductions > value.salary + value.bonus) {
-    ctx.addIssue({ code: "custom", path: ["salary"], message: "Enter supported salary and deduction amounts" });
+  if (value.salary + value.bonus > MAX_AMOUNT) {
+    ctx.addIssue({ code: "custom", path: ["salary"], message: "Salary and bonus together are too large" });
   }
-  if (value.country !== "india" && (value.pf || value.salaryBasis === "ctc")) {
+  if (value.salary >= 0 && value.bonus >= 0 && value.additionalDeductions > value.salary + value.bonus) {
+    ctx.addIssue({ code: "custom", path: ["additionalDeductions"], message: "Deductions cannot exceed salary plus bonus" });
+  }
+  if (value.country !== "india" && (value.pf || value.ctcParts || value.salaryBasis === "ctc")) {
     ctx.addIssue({ code: "custom", path: ["salaryBasis"], message: "CTC and provident fund are available for India" });
   }
   if (value.pf && value.pf.annualWages > value.salary) {
     ctx.addIssue({ code: "custom", path: ["pf"], message: "PF wages must be within the annual base amount" });
+  }
+  if (value.ctcParts) {
+    if (value.salaryBasis !== "ctc") {
+      ctx.addIssue({ code: "custom", path: ["salaryBasis"], message: "Gratuity and non-cash parts apply to CTC only" });
+    }
+    // PF wages are cash pay, so the non-cash parts must fit in the rest of the package.
+    if (value.ctcParts.gratuity + value.ctcParts.otherNonCash + (value.pf?.annualWages ?? 0) > value.salary) {
+      ctx.addIssue({ code: "custom", path: ["ctcParts"], message: "PF wages, gratuity and non-cash parts together cannot exceed the base CTC" });
+    }
   }
 });
 

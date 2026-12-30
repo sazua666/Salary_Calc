@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: "Does SalaryCalc store my salary data?",
-    a: "No. All calculations happen locally in your browser. SalaryCalc does not send your salary or personal financial data to any server. The live visitor count is completely anonymous.",
+    a: "Only if you choose to save it. Estimates run in your browser. When you sign in and choose Save calculation, SalaryCalc stores the inputs, estimated result, tax rule version, time, and any note in your private history, where you can delete them. The live visitor count uses a temporary connection identifier that is removed when the connection ends.",
   },
   {
     q: "How often is tax data updated?",
@@ -84,7 +84,7 @@ const HOW_TAX_WORKS = [
     flag: "🇮🇳",
     country: "India",
     steps: [
-      "Start with gross salary or subtract employer PF from CTC when entered",
+      "Start with gross salary, or subtract employer PF, gratuity and other non-cash parts from CTC when entered",
       "Subtract standard deduction (₹75,000 New / ₹50,000 Old)",
       "Apply progressive tax slabs (0% → 30%)",
       "Apply the resident rebate and applicable marginal relief",
@@ -109,10 +109,10 @@ const HOW_TAX_WORKS = [
     country: "UK",
     steps: [
       "Start with gross salary",
-      "Personal Allowance is tax-free (£12,570)",
-      "Basic rate: 20% on £12,571–£50,270",
-      "Higher rate: 40% on £50,271–£125,140",
-      "Additional rate: 45% above £125,140",
+      "Subtract the £12,570 Personal Allowance, which shrinks once income passes £100,000",
+      "England, Wales and Northern Ireland: 20%, 40% and 45% bands",
+      "Scotland: its own six bands, from 19% to 48%",
+      "Subtract employee National Insurance: 8% from £12,570 to £50,270, then 2%",
       "Subtract any other payroll deductions entered",
     ],
   },
@@ -201,7 +201,7 @@ export default function HowItWorksPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
                 { step: "1", label: "Gross CTC", icon: "📋", desc: "Everything your employer spends on you — salary, PF, gratuity, benefits." },
-                { step: "2", label: "Taxable Income", icon: "🧮", desc: "CTC minus standard deduction and eligible exemptions (HRA, LTA in Old regime)." },
+                { step: "2", label: "Taxable Income", icon: "🧮", desc: "CTC minus employer PF, gratuity and other non-cash parts, then minus the standard deduction." },
                 { step: "3", label: "Tax & Contributions", icon: "🏛️", desc: "Income tax (progressive) + Employee PF + Cess + any other deductions." },
                 { step: "4", label: "Net Salary", icon: "🏦", desc: "The actual amount credited to your bank account every month." },
               ].map((item) => (

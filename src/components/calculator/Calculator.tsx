@@ -22,5 +22,6 @@ export async function Calculator({ quick = false }: { quick?: boolean }) {
       </Card>
     );
   }
-  return <CustomSalaryCalculator rules={rules.value} signedIn={user.status === "fulfilled" && !!user.value} quick={quick} />;
+  const today = new Date().toISOString().slice(0, 10);
+  return <CustomSalaryCalculator today={today} rules={rules.value} signedIn={user.status === "fulfilled" && !!user.value} quick={quick} />;
 }

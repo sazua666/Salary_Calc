@@ -39,6 +39,7 @@ export async function saveCalculation(userId: string, raw: SaveCalculationInput)
     const ordered = (value: z.output<typeof calculationInputSchema>) => JSON.stringify([
       value.country, value.taxYear, value.profile, value.salary, value.bonus,
       value.additionalDeductions, value.salaryBasis, value.pf?.annualWages, value.pf?.capped,
+      value.ctcParts?.gratuity, value.ctcParts?.otherNonCash,
     ]);
     if (detail.ruleId !== data.ruleId || detail.notes !== notes || ordered(detail.input) !== ordered(data.input)) {
       throw new RequestError(409, "This save request was already used for a different calculation.");
