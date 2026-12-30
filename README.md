@@ -25,11 +25,11 @@ The seeded data covers India and the UK for 2025–26 and 2026–27, and the US 
 
 ### Calculator
 
-![SalaryCalc home page showing the India calculator and take-home breakdown](image2.png)
+![SalaryCalc home page showing the India calculator and take-home breakdown](docs/images/calculator.png)
 
 ### Calculation history
 
-![Calculation history with example estimates for the UK, US, and India](image1.png)
+![Calculation history with example estimates for the UK, US, and India](docs/images/history.png)
 
 The history screenshot uses a sample account and example salary amounts.
 
