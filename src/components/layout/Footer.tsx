@@ -20,7 +20,7 @@ export function Footer() {
             <p>Understand every deduction.</p>
             <p>See what actually reaches your bank.</p>
           </div>
-          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-6 self-start text-base">
+          <nav aria-label="Footer navigation" className="columns-2 gap-x-6 self-start text-base">
             {links.map(([href, label]) => (
               <Link key={href} href={href} className="flex min-h-11 items-center hover:text-primary hover:underline">{label}</Link>
             ))}
