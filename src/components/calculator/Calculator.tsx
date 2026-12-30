@@ -13,7 +13,7 @@ export async function Calculator({ quick = false, country }: { quick?: boolean; 
   if (user.status === "rejected") logFailure("calculator.session", user.reason);
   if (rules.status === "rejected" || !rules.value.length) {
     return (
-      <Card className="mx-auto max-w-3xl p-8 text-center">
+      <Card className="p-8">
         <h2 className="text-xl font-semibold">Tax rules unavailable</h2>
         <p className="mt-2 text-text-secondary">Reload the page in a moment to use the calculator.</p>
       </Card>

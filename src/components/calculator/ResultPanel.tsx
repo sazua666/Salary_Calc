@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChartColumn, ChevronRight, Info, TrendingUp } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
 import type { CalculationInput, CalculationResult } from "@/tax/engine/types";
+import { Segmented } from "./fields";
+import { PayBreakdown } from "./PayBreakdown";
 import { SaveCalculation } from "./SaveCalculation";
 import { ShareLink } from "./ShareLink";
 
-export function ResultPanel({ input, result, ruleId, schedule, format, pfMissing, signedIn, loginHref }: {
-  input?: CalculationInput; result: CalculationResult | null; ruleId: string; schedule: "monthly" | "biweekly";
+type Schedule = "monthly" | "biweekly";
+
+export function ResultPanel({ input, result, ruleId, symbol, schedule, onSchedule, format, pfMissing, signedIn, loginHref }: {
+  input?: CalculationInput; result: CalculationResult | null; ruleId: string; symbol: string;
+  schedule: Schedule; onSchedule?: (schedule: Schedule) => void;
   format: (amount: number) => string; pfMissing: boolean; signedIn: boolean; loginHref: string;
 }) {
   const perPeriod = result && format(schedule === "monthly" ? result.netMonthly : result.netAnnual / 26)
@@ -18,51 +22,41 @@ export function ResultPanel({ input, result, ruleId, schedule, format, pfMissing
     ? "Estimated take-home " + format(result.netAnnual) + " a year, " + perPeriod + "." + (pfMissing ? " Employer PF is still included." : "")
     : "Correct the marked fields to see your result.";
   const inputKey = ruleId + JSON.stringify(input);
+  const [whole, decimals] = result ? format(result.netAnnual).split(/(?=\.\d+$)/) : [];
 
   return (
-    <Card className="glow-card p-5 sm:p-7 lg:col-span-5">
+    <section aria-label="Your result" className="min-w-0 border-t border-border-subtle p-5 sm:p-8 split:row-span-2 split:border-l split:border-t-0 split:p-6 lg:p-8">
       {/* Keeps the result in view while a long form scrolls. */}
-      <div className="lg:sticky lg:top-24">
-        <div className="flex items-center gap-4">
-          <span className="icon-badge"><TrendingUp size={24} aria-hidden="true" /></span>
-          <h2 className="label mb-0">Estimated take-home</h2>
-        </div>
+      <div className="split:sticky split:top-24">
+        <h2 className="label">Estimated take-home, per year</h2>
         <Announcer text={summary} />
         {result && input ? (
           <>
-            <div className="mt-3 [container-type:inline-size]">
-              <p data-testid="take-home" className="break-words text-[clamp(1.5rem,11.5cqi,3.25rem)] font-bold leading-tight tabular-nums">{format(result.netAnnual)}</p>
-            </div>
-            <p className="tint-panel mt-3 flex min-h-11 items-center gap-3 px-4 py-2 font-semibold tabular-nums">
-              <ChartColumn size={22} aria-hidden="true" className="shrink-0" /> {perPeriod}
-            </p>
-            {pfMissing && (
-              <p className="mt-4 text-sm text-text-secondary">Employer PF is still included. Enter your PF-eligible wages, or 0 if your CTC has none.</p>
-            )}
-            <dl className="my-5 space-y-3.5 border-y border-border-subtle py-5">
-              {result.breakdown.map((line) => (
-                <div key={line.id} className="flex justify-between gap-4">
-                  <dt className="text-text-secondary">{line.name}</dt>
-                  <dd className={"whitespace-nowrap font-medium tabular-nums" + (line.isDeduction ? " text-warning" : "")}>{format(line.amount)}</dd>
-                </div>
-              ))}
-              <div className="flex justify-between gap-4">
-                <dt className="text-text-secondary">Effective income-tax rate</dt>
-                <dd className="font-medium tabular-nums">{result.effectiveTaxRate.toFixed(2)}%</dd>
+            <div className="@container mb-6">
+              <p data-testid="take-home" className="break-words font-display text-[clamp(1.5rem,12cqi,3.5rem)] font-medium leading-tight tracking-[-0.03em]">
+                {whole}<span className="text-[0.5em] tracking-normal text-text-secondary">{decimals}</span>
+              </p>
+              <div className="mt-2 grid items-center gap-2 @md:grid-cols-[1fr_13rem]">
+                <p className="font-medium">{perPeriod}</p>
+                {onSchedule && (
+                  <Segmented label="Show take-home per" value={schedule} onChange={onSchedule}
+                    options={[{ value: "monthly", content: "Month" }, { value: "biweekly", content: "Two weeks" }]} />
+                )}
               </div>
-            </dl>
-            <div className="space-y-3">
-              {signedIn ? <SaveCalculation key={inputKey} input={input} ruleId={ruleId} /> : (
-                <Link href={loginHref} className="tint-panel flex min-h-14 items-center gap-3 px-4 font-semibold transition-[filter] hover:brightness-110">
-                  <Info size={24} aria-hidden="true" /> Sign in to save calculations <ChevronRight size={20} aria-hidden="true" className="ml-auto" />
-                </Link>
-              )}
+            </div>
+            {pfMissing && (
+              <p className="mb-5 text-sm text-text-secondary">Employer PF is still included. Enter your PF-eligible wages, or 0 if your CTC has none.</p>
+            )}
+            <PayBreakdown result={result} symbol={symbol} format={format} />
+            <div className="mt-6 space-y-3">
+              {signedIn ? <SaveCalculation key={inputKey} input={input} ruleId={ruleId} />
+                : <Link href={loginHref} className={buttonClass("tint", "w-full")}>Sign in to save calculations</Link>}
               <ShareLink key={"share" + inputKey} input={input} />
             </div>
           </>
         ) : <p className="mt-4 text-text-secondary">Correct the marked fields to see your result.</p>}
       </div>
-    </Card>
+    </section>
   );
 }
 
