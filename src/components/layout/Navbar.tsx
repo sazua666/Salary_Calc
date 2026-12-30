@@ -57,7 +57,7 @@ export function Navbar() {
           <nav aria-label="Main navigation" className="hidden rounded-full border border-[var(--glass-border)] bg-elevated/40 p-1 md:flex">{navLinks}</nav>
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <ThemeToggle />
-            <Link href="/dashboard" aria-current={path === "/dashboard" ? "page" : undefined} className={buttonClass(inHistory ? "default" : "tint", "hidden md:inline-flex")}>
+            <Link href="/dashboard" prefetch aria-current={path === "/dashboard" ? "page" : undefined} className={buttonClass(inHistory ? "default" : "tint", "hidden md:inline-flex")}>
               <History size={18} aria-hidden="true" /> History
             </Link>
             <button ref={menuButton} type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -70,7 +70,7 @@ export function Navbar() {
         <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menuOpen} className="border-t border-border-subtle py-3 md:hidden">
           <div className="flex flex-col gap-1">
             {navLinks}
-            <Link href="/dashboard" onClick={() => setMenuOpen(false)} aria-current={path === "/dashboard" ? "page" : undefined}
+            <Link href="/dashboard" prefetch onClick={() => setMenuOpen(false)} aria-current={path === "/dashboard" ? "page" : undefined}
               className={buttonClass(inHistory ? "default" : "tint", "mt-2")}>
               <History size={18} aria-hidden="true" /> History
             </Link>
