@@ -3,29 +3,14 @@
 import { useLiveVisitorCount } from "@/hooks/useLiveVisitorCount";
 import { cn } from "@/lib/utils";
 
+/** Stays blank until there is a count to show, then fades in, so the footer never flashes a connecting message. */
 export function LiveVisitorCount() {
   const { count, isConnected, error } = useLiveVisitorCount();
-
-  let statusText = "Connecting…";
-  let statusColor = "bg-warning";
-  
-  if (error) {
-    statusText = "Reconnecting…";
-    statusColor = "bg-critical";
-  } else if (isConnected) {
-    statusText = `${count.toLocaleString()} live ${count === 1 ? "visitor" : "visitors"}`;
-    statusColor = "bg-primary";
-  }
-
+  const live = isConnected && !error;
   return (
-    <div className="flex items-center gap-2.5 tabular-nums">
-      <span className="relative flex h-2.5 w-2.5">
-        {isConnected && !error && (
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-primary" />
-        )}
-        <span className={cn("relative inline-flex rounded-full h-2.5 w-2.5", statusColor)} />
-      </span>
-      <span>{statusText}</span>
-    </div>
+    <p className={cn("flex min-h-6 items-center gap-2.5 opacity-0 transition-opacity duration-300", (count > 0 || error) && "opacity-100")}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full transition-colors", live ? "bg-primary" : "bg-border-strong")} />
+      {count > 0 ? count.toLocaleString() + " live " + (count === 1 ? "visitor" : "visitors") : error && "Visitor count unavailable"}
+    </p>
   );
 }
