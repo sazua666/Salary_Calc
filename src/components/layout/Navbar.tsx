@@ -32,7 +32,8 @@ export function Navbar() {
   }, [menuOpen]);
 
   const navLinks = links.map(({ href, label, icon: Icon }) => (
-    <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={() => setMenuOpen(false)}
+    // Loaded in full ahead of the click. By default Next.js skips pages that the server renders per visit.
+    <Link key={href} href={href} prefetch aria-current={path === href ? "page" : undefined} onClick={() => setMenuOpen(false)}
       className={cn("flex min-h-11 items-center gap-2.5 rounded-full border border-transparent px-4 text-sm font-medium text-text-primary transition-colors hover:bg-elevated",
         path === href && "border-[var(--tint-border)] bg-[image:var(--tint)]")}>
       <Icon size={18} aria-hidden="true" className={path === href ? "text-secondary" : undefined} />
@@ -52,7 +53,7 @@ export function Navbar() {
       </a>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
-          <Link href="/" className="inline-flex min-h-11 items-center justify-self-start text-xl font-bold tracking-tight">SalaryCalc</Link>
+          <Link href="/" prefetch className="inline-flex min-h-11 items-center justify-self-start text-xl font-bold tracking-tight">SalaryCalc</Link>
           <nav aria-label="Main navigation" className="hidden rounded-full border border-[var(--glass-border)] bg-elevated/40 p-1 md:flex">{navLinks}</nav>
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <ThemeToggle />
