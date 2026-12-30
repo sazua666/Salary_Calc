@@ -1,0 +1,1 @@
+SalaryCalc logo, a payslip split into tax and what you keep, beside the words: See what you actually take home.
