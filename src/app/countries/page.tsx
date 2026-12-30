@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Flag } from "@/components/ui/flag";
 import { currentRules } from "@/lib/server/current-rules";
 import { taxShares } from "@/tax/compare-tax";
-import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import type { TaxRuleSet } from "@/tax/engine/types";
 

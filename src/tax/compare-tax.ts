@@ -1,7 +1,7 @@
-import { calculateSalary } from "./engine/calculateSalary";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { countries } from "./engine/schemas";
 import type { Country, TaxRuleSet } from "./engine/types";
-import { localPerDollar } from "./world-bank";
+import { localPerDollar } from "@/tax/data/world-bank";
 
 const salaries = Array.from({ length: 39 }, (_, index) => 10000 + index * 5000);
 

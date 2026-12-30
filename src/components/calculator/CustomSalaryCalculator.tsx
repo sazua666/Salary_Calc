@@ -3,7 +3,7 @@
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Calculator, ExternalLink } from "lucide-react";
 import { decodeCalculation, SHARE_PREFIX } from "@/lib/share-link";
-import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { countries, MAX_AMOUNT, profileLabels, rentCities, rentCitySchema } from "@/tax/engine/schemas";
 import type { Country, TaxProfile, TaxRuleSet } from "@/tax/engine/types";
 import { Button } from "@/components/ui/button";

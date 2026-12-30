@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seedConfigurations } from "../../prisma/tax-data";
+import { seedConfigurations } from "@/tax/data/tax-rules";
 import { defaultRule } from "./default-rule";
 
 test("the default tax year follows the date, not the newest published year", () => {

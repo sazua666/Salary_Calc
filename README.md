@@ -155,7 +155,7 @@ npm run db:seed
 
 The migration creates the database tables. The seed loads the initial country and tax-year rules and can be run again without overwriting existing versions.
 
-To replace the rules for a year that already exists, edit <code>prisma/tax-data.ts</code> and publish a new version. Saved calculations keep the version they used.
+To replace the rules for a year that already exists, edit <code>src/tax/data/tax-rules.ts</code> and publish a new version. Saved calculations keep the version they used.
 
 ```bash
 npm run db:publish -- india 2026-27        # shows what would change

@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { calculationInputSchema, calculationResultSchema, historyFiltersSchema, profileSchema, saveCalculationSchema } from "@/tax/engine/schemas";
 import type { SaveCalculationInput } from "@/tax/engine/types";
 import type { z } from "zod";

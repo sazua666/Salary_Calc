@@ -1,4 +1,4 @@
-import type { Country } from "./engine/types";
+import type { Country } from "@/tax/engine/types";
 
 /** World Bank World Development Indicators, database last updated 2026-12-16, read 2026-12-31. */
 export const incomeSource = {

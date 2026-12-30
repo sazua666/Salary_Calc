@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seedConfigurations } from "../../../prisma/tax-data";
-import { calculateSalary } from "./calculateSalary";
+import { seedConfigurations } from "@/tax/data/tax-rules";
+import { calculateSalary } from "./calculate-salary";
 import { calculationInputSchema, taxConfigurationSchema } from "./schemas";
 import type { CalculationInput } from "./types";
 

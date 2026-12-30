@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import type { ComparePoint } from "@/tax/compare-tax";
 import { countries, countrySchema } from "@/tax/engine/schemas";
 import type { Country } from "@/tax/engine/types";
-import { conversionSource, incomeHistory, incomeSource, localPerDollar } from "@/tax/world-bank";
+import { conversionSource, incomeHistory, incomeSource, localPerDollar } from "@/tax/data/world-bank";
 
 const names: Record<Country, string> = { india: "India", usa: "USA", uk: "UK" };
 const dollars = (value: number) => "$" + value.toLocaleString("en-US");

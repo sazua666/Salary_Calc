@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seedConfigurations } from "../../prisma/tax-data";
+import { seedConfigurations } from "@/tax/data/tax-rules";
 import { taxShares } from "./compare-tax";
-import { incomeHistory } from "./world-bank";
+import { incomeHistory } from "@/tax/data/world-bank";
 
 test("tax shares match hand-checked salaries of equal buying power", () => {
   const rules = [["india", "2026-27"], ["usa", "2026"]].map(([country, taxYear]) => {
