@@ -15,7 +15,7 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - Apply the 80C deduction and HRA exemption in India's old tax regime.
 - Open a calculator page for one country, with its rules, example salaries and common questions.
 - Share a result as a link. The amounts sit after the `#`, which browsers never send to a server.
-- See an itemized breakdown and the source and version of the rules used.
+- See where your pay goes as a bar and an itemized breakdown, with the tax bands you reach and the source of the rules used.
 - Create an account to save calculations with notes, filter history, compare estimates, and delete entries.
 - Choose a username, reset a password by email, download all account data, or delete the account.
 - Manage versioned tax configurations through the admin API.
@@ -26,7 +26,7 @@ The seeded data covers India and the UK for 2025–26 and 2026–27, and the US 
 
 ### Calculator
 
-![SalaryCalc home page showing the India calculator and take-home breakdown](docs/images/calculator.png)
+![SalaryCalc calculator for India, with the take-home result and a bar of where the pay goes](docs/images/calculator.png)
 
 ### Calculation history
 
