@@ -13,10 +13,11 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - Include bonuses, other payroll deductions, and optional Indian provident fund contributions.
 - Remove employer PF, gratuity, and other non-cash parts from an Indian CTC.
 - Apply the 80C deduction and HRA exemption in India's old tax regime.
+- Open a calculator page for one country, with its rules, example salaries and common questions.
 - Share a result as a link. The amounts sit after the `#`, which browsers never send to a server.
 - See an itemized breakdown and the source and version of the rules used.
 - Create an account to save calculations with notes, filter history, compare estimates, and delete entries.
-- Reset a password by email, download all account data, or delete the account.
+- Choose a username, reset a password by email, download all account data, or delete the account.
 - Manage versioned tax configurations through the admin API.
 
 The seeded data covers India and the UK for 2025–26 and 2026–27, and the US for 2025 to 2027. The calculator opens on the newest tax year already in effect. Results are estimates for planning and education. Actual payroll may differ because personal circumstances and some deductions are outside the current model.
@@ -141,6 +142,8 @@ SUPABASE_SECRET_KEY="sb_secret_..."
 ```
 
 Use your PostgreSQL username, password, port, and database name in <code>DATABASE_URL</code>. If you used the Docker command above, replace <code>YOUR_PASSWORD</code> with <code>postgres</code>. Percent-encode special characters in the username or password when needed. Keep <code>.env</code> private.
+
+The address in <code>src/lib/site.ts</code> is used for canonical links, the sitemap and social previews. Change it if you host the app somewhere else.
 
 Accounts use [Supabase Auth](https://supabase.com/docs/guides/auth). The calculator works without the three Supabase values, but signing in does not. In the Supabase dashboard:
 
