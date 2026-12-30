@@ -88,6 +88,16 @@ export async function listCalculations(userId: string, { country, taxYear, profi
   return { items: rows.slice(0, pageSize).map(serializeSummary), page, hasNext: rows.length > pageSize };
 }
 
+export async function exportCalculations(userId: string) {
+  const rows = await db.salaryCalculation.findMany({
+    where: { userId }, include: { rule: { select: { version: true, sourceName: true, sourceUrl: true } } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  // The stored inputs and results go out exactly as saved, whatever format they were saved in.
+  return rows.map(({ rule, country, taxYear, profile, input, result, notes, createdAt }) =>
+    ({ savedAt: createdAt.toISOString(), country, taxYear, profile, taxRules: rule, input, result, notes }));
+}
+
 export async function getCalculation(userId: string, id: string) {
   const row = await db.salaryCalculation.findFirst({ where: { id, userId } });
   return row ? serializeDetail(row) : null;
