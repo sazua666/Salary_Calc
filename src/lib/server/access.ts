@@ -2,22 +2,31 @@ import "server-only";
 import { isAuthSessionMissingError, type User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "./db";
+import { cleanUsername } from "@/lib/username";
+import { db, isDuplicate } from "./db";
 import { RequestError } from "./errors";
 import { isRefused, sessionCookie, visitorSession } from "./supabase";
 
-const account = { id: true, email: true, role: true, authId: true } as const;
+const account = { id: true, email: true, username: true, role: true, authId: true } as const;
 
 /** The app's own record for a Supabase user, created on the first sign-in. */
-async function accountFor({ id: authId, email, email_confirmed_at: confirmed }: User) {
+async function accountFor({ id: authId, email, email_confirmed_at: confirmed, user_metadata: chosen }: User) {
   const linked = await db.user.findUnique({ where: { authId }, select: account });
   if (linked) return linked;
   // Only a confirmed address proves that the visitor owns an existing account with the same email.
   if (!email || !confirmed) return null;
-  return db.user.upsert({
+  const save = (username: string | null) => db.user.upsert({
     where: { email: email.toLowerCase() }, select: account,
-    create: { email: email.toLowerCase(), authId }, update: { authId, passwordHash: null },
+    create: { email: email.toLowerCase(), authId, username }, update: { authId, passwordHash: null },
   });
+  try {
+    // Checked again, because the visitor can change this value in Supabase.
+    return await save(cleanUsername(chosen.username));
+  } catch (error) {
+    // Someone else took the name since sign-up. The Account page asks for another one.
+    if (isDuplicate(error)) return save(null);
+    throw error;
+  }
 }
 
 export async function currentUser() {

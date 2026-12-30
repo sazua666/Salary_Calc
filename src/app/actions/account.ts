@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/server/db";
 import { loginDestination } from "@/lib/login-destination";
+import { cleanUsername, usernameHint } from "@/lib/username";
 import { requireUser } from "@/lib/server/access";
 import { emailSchema, linkTokenSchema, loginSchema, newPasswordSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";
 import { publicError, RequestError } from "@/lib/server/errors";
@@ -13,6 +14,7 @@ import { adminClient, isRefused, oneOffClient, visitorSession } from "@/lib/serv
 
 export type AccountFormState = { error?: string; sent?: boolean; linkUsed?: boolean };
 
+const usernameTaken = { error: "That username is taken. Choose another one." };
 const expiredLink = { error: "This link has expired or was already used.", linkUsed: true };
 
 /** Behind a proxy that hides visitor addresses, everyone shares one larger allowance. */
@@ -48,12 +50,18 @@ export async function loginAction(_state: AccountFormState, form: FormData): Pro
 }
 
 export async function registerAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const username = cleanUsername(form.get("username"));
+  if (!username) return { error: "Choose a valid username. " + usernameHint };
   const parsed = registrationSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "Enter a valid email. " + passwordHint };
+  if (form.get("confirmPassword") !== parsed.data.password) return { error: "The passwords do not match." };
   try {
+    // Counted apart from registrations, so trying a few taken names does not use those up.
+    await limitAddress("username-check", 30, 300, 3600);
+    if (await db.user.findUnique({ where: { username }, select: { id: true } })) return usernameTaken;
     await limitAddress("registration", 8, 60, 3600);
     await enforceRateLimit("registration-account", parsed.data.email, 5, 3600);
-    const { error } = await oneOffClient().auth.signUp(parsed.data);
+    const { error } = await oneOffClient().auth.signUp({ ...parsed.data, options: { data: { username } } });
     if (error?.code === "weak_password") return { error: "Choose a password that is harder to guess. " + passwordHint };
     if (error?.code === "email_address_invalid") return { error: "Enter an email address that can receive mail." };
     // Respond identically for a new or already-registered email.
