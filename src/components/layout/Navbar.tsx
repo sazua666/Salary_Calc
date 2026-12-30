@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Calculator, CircleQuestionMark, Globe, History, Menu, X } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
@@ -53,7 +54,7 @@ export function Navbar() {
       </a>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
-          <Link href="/" prefetch className="inline-flex min-h-11 items-center justify-self-start text-xl font-bold tracking-tight">SalaryCalc</Link>
+          <Link href="/" prefetch className="inline-flex min-h-11 items-center justify-self-start"><Logo /></Link>
           <nav aria-label="Main navigation" className="hidden rounded-full border border-[var(--glass-border)] bg-elevated/40 p-1 md:flex">{navLinks}</nav>
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <ThemeToggle />

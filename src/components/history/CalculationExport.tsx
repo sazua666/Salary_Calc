@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Logo } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import { SavedCalculationDetails, type SavedCalculation } from "./SavedCalculationDetails";
@@ -73,7 +74,7 @@ export function CalculationExport({ id, disabled }: { id: string; disabled: bool
           {item && (
             <>
               <header>
-                <p className="text-sm font-bold text-primary">SalaryCalc</p>
+                <Logo />
                 <h2 className="mt-1 text-xl font-bold">{countries[item.country].label} · {item.taxYear}</h2>
                 <p className="mt-1 text-sm text-text-secondary">{profileLabels[item.profile]} · Saved <SavedDate iso={item.createdAt} /></p>
               </header>

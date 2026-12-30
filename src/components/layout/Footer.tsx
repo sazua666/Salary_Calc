@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LiveDateTime } from "./LiveDateTime";
 import { LiveVisitorCount } from "./LiveVisitorCount";
+import { Logo } from "./Logo";
 
 const links = [
   ["/salary-calculator", "Calculator"], ["/salary-calculator/india", "India Calculator"], ["/salary-calculator/usa", "US Calculator"],
@@ -14,7 +15,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 grid gap-8 md:grid-cols-[1.2fr_1.4fr_1fr]">
           <div className="space-y-1 text-base">
-            <h2 className="mb-3 text-xl font-bold text-text-primary">SalaryCalc</h2>
+            <h2 className="mb-3"><Logo /></h2>
             <p>Know your gross salary.</p>
             <p>Understand every deduction.</p>
             <p>See what actually reaches your bank.</p>
