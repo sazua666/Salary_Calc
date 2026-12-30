@@ -1,5 +1,5 @@
 import "server-only";
-import { AuthError } from "next-auth";
+import { isAuthError } from "@supabase/supabase-js";
 import { Prisma } from "@/generated/prisma/client";
 import { ZodError } from "zod";
 
@@ -14,8 +14,9 @@ export function logFailure(event: string, error: unknown) {
   console.error(JSON.stringify({
     level: "error",
     event,
-    error: error instanceof AuthError ? error.type : error instanceof Error ? error.name : "UnknownError",
+    error: error instanceof Error ? error.name : "UnknownError",
     ...(error instanceof Prisma.PrismaClientKnownRequestError ? { code: error.code } : {}),
+    ...(isAuthError(error) ? { code: error.code, status: error.status } : {}),
   }));
 }
 

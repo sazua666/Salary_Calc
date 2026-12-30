@@ -1,53 +1,85 @@
 "use server";
 
+import { isAuthApiError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
-import { AuthError } from "next-auth";
-import { Prisma } from "@/generated/prisma/client";
-import { signIn, signOut } from "@/auth";
-import { db } from "@/lib/db";
-import { registrationSchema } from "@/lib/server/credentials";
-import { publicError } from "@/lib/server/errors";
-import { hashPassword } from "@/lib/server/password";
-import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
+import { redirect } from "next/navigation";
 import { loginDestination } from "@/lib/login-destination";
+import { linkTokenSchema, loginSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";
+import { publicError, RequestError } from "@/lib/server/errors";
+import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
+import { isRefused, oneOffClient, visitorSession } from "@/lib/server/supabase";
 
-export type AccountFormState = { error?: string; registered?: boolean };
+export type AccountFormState = { error?: string; sent?: boolean; linkUsed?: boolean };
+
+const expiredLink = { error: "This link has expired or was already used.", linkUsed: true };
+
+/** Behind a proxy that hides visitor addresses, everyone shares one larger allowance. */
+async function limitAddress(scope: string, limit: number, sharedLimit: number, windowSeconds: number) {
+  const address = clientAddress(await headers());
+  await enforceRateLimit(scope, address, address === "shared" ? sharedLimit : limit, windowSeconds);
+}
+
+function failure(error: unknown, event: string): AccountFormState {
+  const busy = isAuthApiError(error) && error.status === 429;
+  return { error: publicError(busy ? new RequestError(429, "Too many requests. Try again shortly.") : error, event).message };
+}
 
 export async function loginAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
+  const rejected = { error: "Sign-in failed. Check your email and password, or try again later." };
+  if (!parsed.success) return rejected;
   try {
-    await signIn("credentials", {
-      email: form.get("email"),
-      password: form.get("password"),
-      redirectTo: loginDestination(form.get("next")),
-    });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      if (error.type === "CredentialsSignin") return { error: "Sign-in failed. Check your credentials or try again later." };
-      return { error: publicError(error, "account.sign_in").message };
+    await limitAddress("login-address", 30, 120, 900);
+    await enforceRateLimit("login-account", parsed.data.email, 8, 900);
+    const { error } = await (await visitorSession()).auth.signInWithPassword(parsed.data);
+    // Supabase reports this only after the password matched.
+    if (error?.code === "email_not_confirmed") {
+      return { error: "Confirm your email first, using the link we sent you. To get a new link, create the account again with the same email." };
     }
-    throw error; // Next.js implements successful redirects by throwing.
+    if (error && isRefused(error)) return rejected;
+    if (error) throw error;
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 429) return rejected;
+    return failure(error, "account.sign_in");
   }
-  return {};
+  redirect(loginDestination(form.get("next")));
 }
 
 export async function registerAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
   const parsed = registrationSchema.safeParse({ email: form.get("email"), password: form.get("password") });
-  if (!parsed.success) return { error: "Enter a valid email and a password with 12 to 128 characters." };
-  const { email, password } = parsed.data;
+  if (!parsed.success) return { error: "Enter a valid email. " + passwordHint };
   try {
-    const address = clientAddress(await headers());
-    await enforceRateLimit("registration", address, address === "shared" ? 60 : 8, 3600);
-    const passwordHash = await hashPassword(password);
-    await db.user.create({ data: { email, passwordHash }, select: { id: true } });
-  } catch (error) {
+    await limitAddress("registration", 8, 60, 3600);
+    await enforceRateLimit("registration-account", parsed.data.email, 5, 3600);
+    const { error } = await oneOffClient().auth.signUp(parsed.data);
+    if (error?.code === "weak_password") return { error: "Choose a password that is harder to guess. " + passwordHint };
+    if (error?.code === "email_address_invalid") return { error: "Enter an email address that can receive mail." };
     // Respond identically for a new or already-registered email.
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) {
-      return { error: publicError(error, "account.register").message };
-    }
+    if (error && error.code !== "user_already_exists" && error.code !== "email_exists") throw error;
+  } catch (error) {
+    return failure(error, "account.register");
   }
-  return { registered: true };
+  return { sent: true };
+}
+
+/** Confirms the address but does not sign in: only the password's owner should get a session. */
+export async function confirmEmailAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const token = linkTokenSchema.safeParse(form.get("token"));
+  if (!token.success) return expiredLink;
+  try {
+    await limitAddress("link-use", 20, 120, 900);
+    const client = oneOffClient();
+    const { error } = await client.auth.verifyOtp({ token_hash: token.data, type: "email" });
+    if (error && isRefused(error)) return expiredLink;
+    if (error) throw error;
+    await client.auth.signOut({ scope: "local" });
+  } catch (error) {
+    return failure(error, "account.confirm_email");
+  }
+  redirect("/login?notice=confirmed");
 }
 
 export async function logoutAction() {
-  await signOut({ redirectTo: "/" });
+  await (await visitorSession()).auth.signOut({ scope: "local" });
+  redirect("/");
 }
