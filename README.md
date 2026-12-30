@@ -68,6 +68,18 @@ flowchart TB
 
 The app uses **Next.js App Router**, **React**, **TypeScript**, **Tailwind CSS**, **Prisma**, **PostgreSQL**, **Supabase Auth**, and **Zod**. Tax configurations are versioned so a saved estimate retains the rule version and result used when it was created.
 
+## Project structure
+
+| Folder | What it holds |
+|---|---|
+| <code>src/app</code> | Pages, API routes and server actions |
+| <code>src/components</code> | Interface parts, grouped by feature |
+| <code>src/tax/engine</code> | The salary calculation and its input rules |
+| <code>src/tax/data</code> | Tax figures for each year, with their official sources |
+| <code>src/lib/server</code> | Database, accounts, rate limits and other server-only code |
+| <code>prisma</code> | Database schema, migrations and first-time data |
+| <code>scripts</code> | Commands for publishing tax rules and setting admin access |
+
 ## Run locally
 
 ### Prerequisites
