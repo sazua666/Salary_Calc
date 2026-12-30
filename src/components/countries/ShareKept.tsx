@@ -29,7 +29,7 @@ export function ShareKept({ rule }: { rule: TaxRuleSet }) {
           const { netAnnual } = calculateSalary({ country: rule.country, taxYear: rule.taxYear, profile: profiles[0], salary }, rule);
           const kept = (netAnnual / salary) * 100;
           return (
-            <tbody key={salary} className="tabular-nums">
+            <tbody key={salary}>
               <tr>
                 <th scope="row" className="pt-3 font-medium">{money.format(salary)}</th>
                 <td className="pt-3 text-right text-text-secondary">{money.format(netAnnual)}</td>

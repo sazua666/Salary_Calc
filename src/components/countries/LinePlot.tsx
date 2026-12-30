@@ -30,14 +30,14 @@ export function LinePlot({ data, lines, xTicks, yTicks, formatX, formatXTick, fo
             const point: ComparePoint | undefined = active ? payload?.[0]?.payload : undefined;
             if (!point) return null;
             return (
-              <div className="rounded-xl border border-border-subtle bg-elevated px-4 py-3 text-sm shadow-xl">
+              <div className="panel px-4 py-3 text-sm shadow-lg">
                 <p className="font-semibold">{formatX(point.x)}</p>
                 <ul className="mt-2 space-y-1.5">
                   {lines.map(({ country, name }) => (
                     <li key={country} className="flex items-center gap-2">
                       <span aria-hidden="true" className="h-0.5 w-4 rounded-full" style={{ background: `var(--chart-${country})` }} />
                       <span className="text-text-secondary">{name}{detail && " " + detail(country, point.x)}</span>
-                      <span className="ml-auto pl-4 font-semibold tabular-nums">{formatY(point[country] ?? 0)}</span>
+                      <span className="ml-auto pl-4 font-semibold">{formatY(point[country] ?? 0)}</span>
                     </li>
                   ))}
                 </ul>

@@ -20,7 +20,7 @@ export function CountryRuleCard({ rule }: { rule: TaxRuleSet }) {
           <li key={fact} className="flex gap-3"><Check size={18} aria-hidden="true" className="mt-1 shrink-0 text-primary" />{fact}</li>
         ))}
       </ul>
-      <p className="inset-panel mb-3 mt-5 p-4 text-sm text-text-secondary">{notModelled[rule.country]}</p>
+      <p className="note mb-3 mt-5 p-4 text-sm text-text-secondary">{notModelled[rule.country]}</p>
       <a href={rule.sourceUrl} target="_blank" rel="noreferrer" className="mt-auto inline-flex min-h-11 items-center gap-2 self-start font-semibold text-secondary hover:underline">
         {rule.sourceName} <ExternalLink size={16} aria-label="(opens in a new tab)" />
       </a>

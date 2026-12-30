@@ -49,7 +49,7 @@ function LineCard({ title, summary, xLabel, tableRows, children, ...plot }: Line
       <details className="mt-3 text-sm">
         <summary className="inline-flex min-h-11 items-center font-medium text-secondary underline underline-offset-4">Show the figures as a table</summary>
         <div className="max-h-80 overflow-auto" tabIndex={0} role="region" aria-label={title + ", figures"}>
-          <table className="w-full text-right tabular-nums">
+          <table className="w-full text-right">
             <thead className="text-text-secondary">
               <tr><th scope="col" className="py-2 text-left font-medium">{xLabel}</th>{shown.map((country) => <th key={country} scope="col" className="py-2 pl-3 font-medium">{names[country]}</th>)}</tr>
             </thead>
