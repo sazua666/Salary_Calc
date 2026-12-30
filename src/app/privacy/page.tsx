@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
-import { Card } from "@/components/ui/card";
+import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | SalaryCalc",
@@ -12,6 +10,10 @@ const sections = [
   {
     title: "Calculations and saved history",
     body: "Estimates run in your browser. When you choose Save calculation, SalaryCalc stores the inputs, estimated result, tax rule version, timestamp, and any note in your private history. You can delete individual saved estimates from that history.",
+  },
+  {
+    title: "Links to a result",
+    body: "Copy link puts your calculation inputs inside the link, after the # sign. Browsers do not send that part to SalaryCalc or any other server. Anyone who receives the link can see the amounts. Notes are never included.",
   },
   {
     title: "Anonymous visitor count",
@@ -33,25 +35,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <section className="relative py-16 px-4 text-center overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--primary)/7%,transparent_70%)]" />
-          <span className="text-xs font-bold tracking-[0.2em] text-[var(--secondary)] uppercase block mb-3">Privacy</span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Your information, <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">kept simple.</span></h1>
-          <p className="max-w-2xl mx-auto text-lg text-[var(--text-secondary)]">Use the calculator without an account, or sign in to keep a private calculation history.</p>
-        </section>
-        <section className="max-w-3xl mx-auto px-4 pb-16">
-          <Card className="p-7 md:p-9 border border-[var(--border-subtle)]">
-            <p className="text-xs font-mono text-[var(--text-muted)] mb-8">Effective date: December 3, 2026</p>
-            <div className="space-y-8">
-              {sections.map((section, index) => <div key={section.title} className={index ? "pt-8 border-t border-[var(--border-subtle)]" : ""}><h2 className="text-lg font-bold mb-2">{section.title}</h2><p className="text-sm leading-relaxed text-[var(--text-secondary)]">{section.body}</p></div>)}
-            </div>
-          </Card>
-        </section>
-      </main>
-      <Footer />
-    </div>
+    <PolicyPage eyebrow="Privacy" title="Your information," accent="kept simple." effective="December 31, 2026" sections={sections}
+      intro="Use the calculator without an account, or sign in to keep a private calculation history." />
   );
 }

@@ -12,6 +12,8 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - Choose an Indian tax regime, US filing status, or UK tax region.
 - Include bonuses, other payroll deductions, and optional Indian provident fund contributions.
 - Remove employer PF, gratuity, and other non-cash parts from an Indian CTC.
+- Apply the 80C deduction and HRA exemption in India's old tax regime.
+- Share a result as a link. The amounts sit after the `#`, which browsers never send to a server.
 - See an itemized breakdown and the source and version of the rules used.
 - Create an account to save calculations with notes, filter history, compare estimates, and delete entries.
 - Manage versioned tax configurations through the admin API.
@@ -144,6 +146,8 @@ To replace the rules for a year that already exists, edit <code>prisma/tax-data.
 npm run db:publish -- india 2026-27        # shows what would change
 npm run db:publish -- india 2026-27 --yes  # publishes it
 ```
+
+Deploy the code before you publish a rule that uses a new setting, because older code rejects settings it does not know. A running app shows a published rule within five minutes.
 
 ### 5. Start the application
 

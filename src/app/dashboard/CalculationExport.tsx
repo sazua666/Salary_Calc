@@ -46,7 +46,7 @@ export function CalculationExport({ id, disabled }: { id: string; disabled: bool
         const page = pdf.internal.pageSize;
         const scale = Math.min((page.getWidth() - margin * 2) / canvas.width,
           (page.getHeight() - margin * 2) / canvas.height);
-        pdf.addImage(canvas, "PNG", margin, margin, canvas.width * scale, canvas.height * scale);
+        pdf.addImage(canvas, "PNG", margin, margin, canvas.width * scale, canvas.height * scale, undefined, "FAST");
         pdf.save(filename + ".pdf");
       }
     } catch {
@@ -59,11 +59,11 @@ export function CalculationExport({ id, disabled }: { id: string; disabled: bool
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 sm:justify-end">
-        <Button type="button" size="sm" variant="outline" disabled={disabled || format !== null} onClick={() => download("pdf")}>
+      <div className="flex flex-wrap gap-2 pt-2 sm:justify-end">
+        <Button type="button" variant="outline" disabled={disabled || format !== null} onClick={() => download("pdf")}>
           {format === "pdf" ? "Exporting PDF…" : "Export PDF"}
         </Button>
-        <Button type="button" size="sm" variant="outline" disabled={disabled || format !== null} onClick={() => download("jpeg")}>
+        <Button type="button" variant="outline" disabled={disabled || format !== null} onClick={() => download("jpeg")}>
           {format === "jpeg" ? "Exporting JPEG…" : "Export JPEG"}
         </Button>
       </div>

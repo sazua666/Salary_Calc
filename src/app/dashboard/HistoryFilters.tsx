@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 export function HistoryFilters({ filters }: { filters: Filters }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const field = "w-full rounded-md border border-border-subtle bg-elevated p-2 text-sm";
   const country = filters.country;
   const profiles = country ? countries[country].profiles : Object.keys(profileLabels) as TaxProfile[];
 
@@ -29,10 +28,10 @@ export function HistoryFilters({ filters }: { filters: Filters }) {
       }
       applyFilters(params);
     }}>
-      <fieldset disabled={pending} className="grid items-end gap-3 sm:grid-cols-4">
-        <div className="space-y-1 text-sm font-semibold">
-          <label htmlFor="history-country">Country</label>
-          <select name="country" id="history-country" defaultValue={country ?? ""} className={field} onChange={(event) => {
+      <fieldset disabled={pending} className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label htmlFor="history-country" className="label">Country</label>
+          <select name="country" id="history-country" defaultValue={country ?? ""} className="field" onChange={(event) => {
             const nextCountry = event.currentTarget.value;
             applyFilters(new URLSearchParams(nextCountry ? { country: nextCountry } : {}));
           }}>
@@ -40,13 +39,13 @@ export function HistoryFilters({ filters }: { filters: Filters }) {
             {Object.entries(countries).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
           </select>
         </div>
-        <label className="space-y-1 text-sm font-semibold"><span>Tax year</span>
+        <label><span className="label">Tax year</span>
           <input type="text" name="taxYear" defaultValue={filters.taxYear ?? ""} maxLength={7}
-            placeholder={country === "usa" ? "2026" : "2026-27"} className={field} />
+            placeholder={country === "usa" ? "2026" : "2026-27"} className="field" />
         </label>
-        <div className="space-y-1 text-sm font-semibold">
-          <label htmlFor="history-profile">Tax profile</label>
-          <select name="profile" id="history-profile" defaultValue={filters.profile ?? ""} className={field}
+        <div>
+          <label htmlFor="history-profile" className="label">Tax profile</label>
+          <select name="profile" id="history-profile" defaultValue={filters.profile ?? ""} className="field"
             onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             <option value="">All profiles</option>
             {profiles.map((key) => <option key={key} value={key}>{profileLabels[key]}</option>)}
@@ -54,7 +53,7 @@ export function HistoryFilters({ filters }: { filters: Filters }) {
         </div>
         <div className="flex items-center gap-3">
           <Button type="submit">{pending ? "Filtering…" : "Filter"}</Button>
-          <Link href="/dashboard" className="text-sm text-text-secondary hover:underline">Clear</Link>
+          <Link href="/dashboard" className="inline-flex min-h-11 items-center px-2 text-sm text-text-secondary hover:underline">Clear</Link>
         </div>
       </fieldset>
       {pending && <p role="status" className="mt-2 text-sm text-text-secondary">Updating history…</p>}

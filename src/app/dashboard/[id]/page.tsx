@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import { savedDate } from "@/lib/format-calculation";
 import { requirePageUser } from "@/lib/server/access";
 import { getCalculation } from "@/lib/server/calculations";
@@ -16,7 +17,7 @@ export default async function CalculationDetail({ params }: { params: Promise<{ 
   const { country } = item;
   return (
     <>
-      <Link className="text-sm font-bold text-primary hover:underline" href="/dashboard">← History</Link>
+      <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline" href="/dashboard"><ChevronLeft size={18} aria-hidden="true" /> History</Link>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">{countries[country].label} · {item.taxYear}</h1>

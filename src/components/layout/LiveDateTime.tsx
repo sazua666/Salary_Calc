@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
 
-export function LiveDateTime({ className }: { className?: string }) {
+export function LiveDateTime() {
   const [timeStr, setTimeStr] = useState("");
 
   useEffect(() => {
@@ -34,12 +33,10 @@ export function LiveDateTime({ className }: { className?: string }) {
   }, []);
 
   if (!timeStr) {
-    return <div className={cn("text-sm text-[var(--text-muted)]", className)}>Loading local time...</div>;
+    return <p>Loading local time…</p>;
   }
 
   return (
-    <div className={cn("text-sm text-[var(--text-muted)]", className)}>
-      Local time: <br className="md:hidden" /> {timeStr}
-    </div>
+    <p>Local time: {timeStr}</p>
   );
 }

@@ -40,6 +40,8 @@ export async function saveCalculation(userId: string, raw: SaveCalculationInput)
       value.country, value.taxYear, value.profile, value.salary, value.bonus,
       value.additionalDeductions, value.salaryBasis, value.pf?.annualWages, value.pf?.capped,
       value.ctcParts?.gratuity, value.ctcParts?.otherNonCash,
+      value.oldRegime?.section80C, value.oldRegime?.hraReceived, value.oldRegime?.rentPaid,
+      value.oldRegime?.basicPay, value.oldRegime?.rentCity,
     ]);
     if (detail.ruleId !== data.ruleId || detail.notes !== notes || ordered(detail.input) !== ordered(data.input)) {
       throw new RequestError(409, "This save request was already used for a different calculation.");

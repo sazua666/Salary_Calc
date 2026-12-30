@@ -1,58 +1,44 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { Card } from "@/components/ui/card";
-import Link from "next/link";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Banknote, Calculator, FileText, Globe, Landmark, SlidersHorizontal, Wallet } from "lucide-react";
+import { PageHeader, PageShell, SectionHeading } from "@/components/layout/PageShell";
+import { buttonClass } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Flag } from "@/components/ui/flag";
 
 export const metadata: Metadata = {
   title: "How It Works — SalaryCalc",
   description: "Understand how SalaryCalc calculates your take-home pay, taxes, and deductions using official tax rules.",
 };
 
-const STEPS = [
+const steps = [
   {
-    number: "01",
-    title: "Choose Your Country",
-    subtitle: "India · USA · UK",
-    description:
-      "Select where you work. Each country has its own tax system. SalaryCalc loads the correct government-sourced rules automatically — tax year, brackets, allowances, and contributions.",
-    detail: "The tax year data is versioned. You always know which year's rules are in use.",
-    icon: "🌍",
-    color: "var(--primary)",
+    icon: Globe,
+    title: "Choose your country",
+    description: "Select where you work. SalaryCalc loads that country’s published rules: tax year, brackets, allowances, and contributions.",
+    detail: "Each set of rules has a year and a version, shown under every result.",
   },
   {
-    number: "02",
-    title: "Enter Your Salary or CTC",
-    subtitle: "Type it or drag the slider",
-    description:
-      "Enter your gross annual salary, or for India, your Cost to Company (CTC). You can type the exact number or use the slider for quick exploration. The result updates instantly as you type.",
-    detail: "CTC ≠ take-home. SalaryCalc separates employer costs, employee deductions, and actual cash compensation.",
-    icon: "✏️",
-    color: "var(--secondary)",
+    icon: Wallet,
+    title: "Enter your salary or CTC",
+    description: "Enter your gross annual salary or, for India, your Cost to Company (CTC). Type the exact number or drag the slider. The result updates as you go.",
+    detail: "CTC is not take-home. SalaryCalc separates employer costs, employee deductions, and cash pay.",
   },
   {
-    number: "03",
-    title: "Select Tax Options",
-    subtitle: "Regime · Filing Status · Contributions",
-    description:
-      "For India, choose between the New and Old tax regime. For the USA, your filing status affects your standard deduction and brackets. Each option changes the calculation immediately.",
-    detail: "SalaryCalc never assumes — it reflects exactly what you select.",
-    icon: "⚙️",
-    color: "var(--tertiary)",
+    icon: SlidersHorizontal,
+    title: "Select tax options",
+    description: "For India, choose the New or Old tax regime. For the US, your filing status sets your standard deduction and brackets. For the UK, choose your tax region.",
+    detail: "Your estimate uses only what you select and enter.",
   },
   {
-    number: "04",
-    title: "See Your Take-Home",
-    subtitle: "Annual · Monthly · Breakdown",
-    description:
-      "See your annual and monthly take-home, with separate lines for income tax and employee contributions. Open the tax bands to see which rates apply to your taxable income.",
-    detail: "The effective tax rate and total deductions are calculated from your actual inputs — never from averages.",
-    icon: "📊",
-    color: "var(--primary)",
+    icon: Banknote,
+    title: "See your take-home",
+    description: "See your annual and monthly take-home, with separate lines for income tax and employee contributions. Open the tax bands to see which rates apply.",
+    detail: "Copy a link to share the result, or sign in to save it.",
   },
 ];
 
-const FAQS = [
+const faqs = [
   {
     q: "Is SalaryCalc accurate?",
     a: "SalaryCalc uses official government-sourced tax brackets, deductions, and contribution rules. Results are estimates for planning purposes — actual payroll may vary based on employer-specific configurations, benefits, and local surcharges.",
@@ -63,11 +49,11 @@ const FAQS = [
   },
   {
     q: "What is the New vs Old tax regime in India?",
-    a: "India introduced the New Tax Regime with lower slab rates but fewer deductions. The Old Tax Regime has higher slab rates but allows deductions under 80C, HRA, LTA, and more. The New Regime is now the default as of FY 2023-24.",
+    a: "India introduced the New Tax Regime with lower slab rates but fewer deductions. The Old Tax Regime has higher slab rates but allows deductions under 80C, HRA, LTA, and more. When you choose the Old Regime, you can enter 80C payments and HRA; other deductions are not modelled. The New Regime is now the default as of FY 2023-24.",
   },
   {
     q: "Does SalaryCalc store my salary data?",
-    a: "Only if you choose to save it. Estimates run in your browser. When you sign in and choose Save calculation, SalaryCalc stores the inputs, estimated result, tax rule version, time, and any note in your private history, where you can delete them. The live visitor count uses a temporary connection identifier that is removed when the connection ends.",
+    a: "Only if you choose to save it. Estimates run in your browser. If you copy a link to a result, the amounts are inside the link itself: they are not sent to SalaryCalc, but anyone you give the link to can see them. When you sign in and choose Save calculation, SalaryCalc stores the inputs, estimated result, tax rule version, time, and any note in your private history, where you can delete them. The live visitor count uses a temporary connection identifier that is removed when the connection ends.",
   },
   {
     q: "How often is tax data updated?",
@@ -79,172 +65,116 @@ const FAQS = [
   },
 ];
 
-const HOW_TAX_WORKS = [
+// Rates and thresholds are on the Tax Information page, which reads them from the published rules.
+const methods = [
   {
-    flag: "🇮🇳",
-    country: "India",
+    country: "india", name: "India",
     steps: [
       "Start with gross salary, or subtract employer PF, gratuity and other non-cash parts from CTC when entered",
-      "Subtract standard deduction (₹75,000 New / ₹50,000 Old)",
-      "Apply progressive tax slabs (0% → 30%)",
+      "In the Old Regime, subtract exempt HRA and 80C payments when entered",
+      "Subtract the standard deduction for the chosen regime",
+      "Apply the progressive tax slabs",
       "Apply the resident rebate and applicable marginal relief",
-      "Apply any surcharge and health and education cess",
+      "Apply any surcharge, then the health and education cess",
       "Subtract employee PF when PF-eligible wages are entered",
     ],
   },
   {
-    flag: "🇺🇸",
-    country: "USA",
+    country: "usa", name: "United States",
     steps: [
       "Start with gross salary",
       "Subtract the standard deduction for the chosen filing status and year",
-      "Apply progressive federal tax brackets (10% → 37%)",
-      "Add Social Security (6.2%) and Medicare (1.45%) — FICA",
-      "Apply Additional Medicare tax above the filing-status threshold",
+      "Apply the progressive federal tax brackets",
+      "Add Social Security, up to its annual wage limit, and Medicare",
+      "Add the Additional Medicare tax above the filing-status threshold",
       "Subtract any other payroll deductions entered",
     ],
   },
   {
-    flag: "🇬🇧",
-    country: "UK",
+    country: "uk", name: "United Kingdom",
     steps: [
       "Start with gross salary",
-      "Subtract the £12,570 Personal Allowance, which shrinks once income passes £100,000",
-      "England, Wales and Northern Ireland: 20%, 40% and 45% bands",
-      "Scotland: its own six bands, from 19% to 48%",
-      "Subtract employee National Insurance: 8% from £12,570 to £50,270, then 2%",
+      "Subtract the Personal Allowance, which shrinks for high incomes",
+      "Apply the bands for England, Wales and Northern Ireland, or Scotland’s own bands",
+      "Subtract employee National Insurance at its main and upper rates",
       "Subtract any other payroll deductions entered",
     ],
   },
+] as const;
+
+const ctcStages = [
+  { icon: FileText, title: "Gross CTC", text: "Everything your employer spends on you: salary, PF, gratuity, benefits." },
+  { icon: Calculator, title: "Taxable income", text: "CTC minus employer PF, gratuity and other non-cash parts, then minus the standard deduction." },
+  { icon: Landmark, title: "Tax and contributions", text: "Progressive income tax, cess, employee PF, and any other deductions." },
+  { icon: Banknote, title: "Net salary", text: "The amount credited to your bank account." },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1">
+    <PageShell>
+      <PageHeader eyebrow="How it works" title="Salary Calculations," accent="Clearly Explained.">
+        No black boxes. No flat-rate guesses. Every number is worked out step by step from official government tax rules.
+      </PageHeader>
 
-        {/* HERO */}
-        <section className="relative py-16 px-4 text-center overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--secondary)/6%,transparent_70%)]" />
-          <span className="text-xs font-bold tracking-[0.2em] text-[var(--secondary)] uppercase mb-3 block">How It Works</span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-            Salary Calculations,{" "}
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">
-              Clearly Explained.
-            </span>
-          </h1>
-          <p className="text-[var(--text-secondary)] text-lg max-w-2xl mx-auto">
-            No black boxes. No flat-rate guesses. Every number SalaryCalc shows is derived step by step from official government tax rules.
-          </p>
-        </section>
-
-        {/* 4-STEP FLOW */}
-        <section className="px-4 pb-16 max-w-5xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {STEPS.map((step) => (
-              <Card key={step.number} className="p-6 border border-[var(--border-subtle)] hover:border-[var(--primary)]/30 transition-colors">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center font-mono font-bold text-sm text-[var(--background)] shrink-0" style={{ background: step.color }}>
-                    {step.number}
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-bold">{step.title}</h2>
-                    <p className="text-xs font-mono text-[var(--text-muted)]">{step.subtitle}</p>
-                  </div>
-                </div>
-                <p className="text-[var(--text-secondary)] text-sm mb-3 leading-relaxed">{step.description}</p>
-                <div className="text-xs text-[var(--text-muted)] bg-[var(--elevated)]/50 border border-[var(--border-subtle)] rounded-md px-3 py-2 italic">
-                  {step.detail}
-                </div>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* HOW TAX IS CALCULATED PER COUNTRY */}
-        <section className="px-4 pb-16 max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <span className="text-xs font-bold tracking-[0.2em] text-[var(--secondary)] uppercase mb-3 block">Country Methodology</span>
-            <h2 className="text-3xl font-extrabold tracking-tight mb-3">How Tax Is Calculated</h2>
-            <p className="text-[var(--text-secondary)] text-sm max-w-xl mx-auto">
-              SalaryCalc never uses a flat tax rate. Each jurisdiction is calculated bracket-by-bracket, contribution-by-contribution.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {HOW_TAX_WORKS.map((c) => (
-              <Card key={c.country} className="p-6 border border-[var(--border-subtle)]">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-3xl">{c.flag}</span>
-                  <h3 className="text-lg font-bold">{c.country}</h3>
-                </div>
-                <ol className="space-y-2">
-                  {c.steps.map((s, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
-                      <span className="font-mono font-bold text-[var(--primary)] text-xs mt-0.5 shrink-0">{i + 1}.</span>
-                      <span>{s}</span>
-                    </li>
-                  ))}
-                </ol>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* CTC EXPLAINER */}
-        <section className="px-4 pb-16 max-w-4xl mx-auto">
-          <Card className="p-8 border border-[var(--border-subtle)]">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold mb-2">What Happens Between CTC and Your Bank Account?</h2>
-              <p className="text-[var(--text-secondary)] text-sm">For Indian professionals — the four stages of your compensation</p>
+      <ol className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2">
+        {steps.map(({ icon: Icon, title, description, detail }, index) => (
+          <li key={title} className="glass-card p-6">
+            <div className="flex items-center gap-4">
+              <span className="icon-badge"><Icon size={22} aria-hidden="true" /></span>
+              <h2 className="text-lg font-semibold">{index + 1}. {title}</h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {[
-                { step: "1", label: "Gross CTC", icon: "📋", desc: "Everything your employer spends on you — salary, PF, gratuity, benefits." },
-                { step: "2", label: "Taxable Income", icon: "🧮", desc: "CTC minus employer PF, gratuity and other non-cash parts, then minus the standard deduction." },
-                { step: "3", label: "Tax & Contributions", icon: "🏛️", desc: "Income tax (progressive) + Employee PF + Cess + any other deductions." },
-                { step: "4", label: "Net Salary", icon: "🏦", desc: "The actual amount credited to your bank account every month." },
-              ].map((item) => (
-                <div key={item.step} className="flex flex-col items-center text-center gap-2 p-4 rounded-lg bg-[var(--elevated)]/40 border border-[var(--border-subtle)]">
-                  <span className="text-3xl">{item.icon}</span>
-                  <div className="font-mono text-xs font-bold text-[var(--primary)]">STEP {item.step}</div>
-                  <div className="font-bold text-sm">{item.label}</div>
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </section>
+            <p className="mt-4 text-text-secondary">{description}</p>
+            <p className="inset-panel mt-4 px-4 py-3 text-sm text-text-secondary">{detail}</p>
+          </li>
+        ))}
+      </ol>
 
-        {/* FAQ */}
-        <section className="px-4 pb-16 max-w-3xl mx-auto">
-          <div className="text-center mb-10">
-            <span className="text-xs font-bold tracking-[0.2em] text-[var(--secondary)] uppercase mb-3 block">FAQ</span>
-            <h2 className="text-3xl font-extrabold tracking-tight">Common Questions</h2>
-          </div>
-          <div className="flex flex-col gap-4">
-            {FAQS.map((faq) => (
-              <Card key={faq.q} className="p-5 border border-[var(--border-subtle)]">
-                <h3 className="font-bold text-[var(--text-primary)] mb-2">{faq.q}</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{faq.a}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
+      <section className="mx-auto max-w-6xl pt-16">
+        <SectionHeading title="How tax is calculated">
+          SalaryCalc never uses a flat tax rate. Each country is calculated band by band and contribution by contribution. See the{" "}
+          <Link href="/tax-information" className="font-medium text-secondary underline">current rates and limits</Link>.
+        </SectionHeading>
+        <div className="grid gap-5 lg:grid-cols-3">
+          {methods.map(({ country, name, steps: method }) => (
+            <Card key={country} className="p-6">
+              <h3 className="flex items-center gap-3 text-lg font-semibold"><Flag country={country} /> {name}</h3>
+              <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-text-secondary marker:font-semibold marker:text-primary">
+                {method.map((step) => <li key={step} className="pl-1">{step}</li>)}
+              </ol>
+            </Card>
+          ))}
+        </div>
+      </section>
 
-        {/* CTA */}
-        <section className="px-4 pb-20 max-w-xl mx-auto text-center">
-          <h2 className="text-2xl font-bold mb-3">Ready to See Your Take-Home?</h2>
-          <p className="text-[var(--text-secondary)] mb-6">Enter your salary and get a full breakdown in seconds.</p>
-          <Link
-            href="/salary-calculator"
-            className="inline-block px-8 py-3 bg-[var(--primary)] text-[var(--background)] font-bold rounded-md hover:opacity-90 transition-opacity text-sm"
-          >
-            Start Calculating →
-          </Link>
-        </section>
-      </main>
-      <Footer />
-    </div>
+      <section className="mx-auto max-w-6xl pt-16">
+        <SectionHeading title="What happens between CTC and your bank account?">The four stages of pay for employees in India.</SectionHeading>
+        <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {ctcStages.map(({ icon: Icon, title, text }, index) => (
+            <li key={title} className="glass-card p-6">
+              <span className="icon-badge"><Icon size={22} aria-hidden="true" /></span>
+              <h3 className="mt-4 font-semibold">{index + 1}. {title}</h3>
+              <p className="mt-2 text-text-secondary">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mx-auto max-w-3xl pt-16">
+        <SectionHeading title="Common questions" />
+        <div className="space-y-4">
+          {faqs.map(({ q, a }) => (
+            <Card key={q} className="p-6">
+              <h3 className="font-semibold">{q}</h3>
+              <p className="mt-2 text-text-secondary">{a}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="pt-16 text-center">
+        <SectionHeading title="Ready to see your take-home?">Enter your salary and get a full breakdown in seconds.</SectionHeading>
+        <Link href="/salary-calculator" className={buttonClass()}>Start calculating</Link>
+      </section>
+    </PageShell>
   );
 }

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
-import { Card } from "@/components/ui/card";
+import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
   title: "Terms of Use | SalaryCalc",
@@ -33,25 +31,7 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <section className="relative py-16 px-4 text-center overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--secondary)/7%,transparent_70%)]" />
-          <span className="text-xs font-bold tracking-[0.2em] text-[var(--secondary)] uppercase block mb-3">Terms of use</span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Use SalaryCalc with <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">confidence.</span></h1>
-          <p className="max-w-2xl mx-auto text-lg text-[var(--text-secondary)]">A clear summary of what the calculator is for and how to use its estimates responsibly.</p>
-        </section>
-        <section className="max-w-3xl mx-auto px-4 pb-16">
-          <Card className="p-7 md:p-9 border border-[var(--border-subtle)]">
-            <p className="text-xs font-mono text-[var(--text-muted)] mb-8">Effective date: September 16, 2026</p>
-            <div className="space-y-8">
-              {sections.map((section, index) => <div key={section.title} className={index ? "pt-8 border-t border-[var(--border-subtle)]" : ""}><h2 className="text-lg font-bold mb-2">{section.title}</h2><p className="text-sm leading-relaxed text-[var(--text-secondary)]">{section.body}</p></div>)}
-            </div>
-          </Card>
-        </section>
-      </main>
-      <Footer />
-    </div>
+    <PolicyPage eyebrow="Terms of use" title="Use SalaryCalc" accent="with confidence." effective="September 16, 2026" sections={sections}
+      intro="A clear summary of what the calculator is for and how to use its estimates responsibly." />
   );
 }

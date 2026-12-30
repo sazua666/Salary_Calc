@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { moneyFor } from "@/lib/format-calculation";
+import { rentCities } from "@/tax/engine/schemas";
 import type { getCalculation } from "@/lib/server/calculations";
 
 export type SavedCalculation = NonNullable<Awaited<ReturnType<typeof getCalculation>>>;
@@ -11,13 +12,17 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
     <>
       <div className={exportLayout ? "grid grid-cols-2 gap-4" : "grid gap-5 md:grid-cols-2"}>
         <Card className="min-w-0 space-y-3 p-6">
-          <h2 className="text-xl font-bold">Saved inputs</h2>
+          <h2 className="text-xl font-semibold">Saved inputs</h2>
           <dl className="space-y-2 text-sm">
             <Row label={input.salaryBasis === "ctc" ? "Base CTC" : "Base salary"} value={money(input.salary)} />
             <Row label="Bonus" value={money(input.bonus)} />
             <Row label="Other payroll deductions" value={money(input.additionalDeductions)} />
             {input.pf && <Row label={input.pf.capped ? "PF wages (cap applied in estimate)" : "PF wages"} value={money(input.pf.annualWages)} />}
             {!!input.ctcParts?.gratuity && <Row label="Gratuity in CTC" value={money(input.ctcParts.gratuity)} />}
+            {!!input.oldRegime?.section80C && <Row label="80C payments besides PF" value={money(input.oldRegime.section80C)} />}
+            {!!input.oldRegime?.hraReceived && <Row label="HRA received" value={money(input.oldRegime.hraReceived)} />}
+            {!!input.oldRegime?.basicPay && <Row label="Basic pay and DA" value={money(input.oldRegime.basicPay)} />}
+            {!!input.oldRegime?.rentPaid && <Row label={"Rent paid, " + rentCities[input.oldRegime.rentCity]} value={money(input.oldRegime.rentPaid)} />}
             {!!input.ctcParts?.otherNonCash && <Row label="Other non-cash CTC parts" value={money(input.ctcParts.otherNonCash)} />}
           </dl>
           {input.salaryBasis === "ctc" && !input.pf && (
@@ -26,8 +31,8 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
           {item.notes && <p className="whitespace-pre-wrap break-words border-t border-border-subtle pt-3 text-sm">{item.notes}</p>}
         </Card>
         <Card className="min-w-0 space-y-3 p-6">
-          <h2 className="text-xl font-bold">Saved estimate</h2>
-          <p className="font-mono text-2xl font-bold text-primary">{money(result.netAnnual)} / year</p>
+          <h2 className="text-xl font-semibold">Saved estimate</h2>
+          <p className="text-2xl font-bold tabular-nums text-primary">{money(result.netAnnual)} / year</p>
           <dl className="space-y-2 text-sm">
             <Row label="Monthly take-home" value={money(result.netMonthly)} />
             <Row label="Taxable income" value={money(result.taxableIncome)} />
@@ -43,7 +48,7 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
         </Card>
       </div>
       <Card className="min-w-0 space-y-3 p-6">
-        <h2 className="text-xl font-bold">Breakdown</h2>
+        <h2 className="text-xl font-semibold">Breakdown</h2>
         <dl className="space-y-2 text-sm">{result.breakdown.map((line) => <Row key={line.id} label={line.name} value={money(line.amount)} />)}</dl>
       </Card>
     </>
@@ -51,5 +56,5 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
 }
 
 function Row({ label, value }: { label: string; value: string }) {
-  return <div className="flex justify-between gap-4"><dt className="text-text-secondary">{label}</dt><dd className="shrink-0 font-mono">{value}</dd></div>;
+  return <div className="flex justify-between gap-4"><dt className="text-text-secondary">{label}</dt><dd className="shrink-0 font-medium tabular-nums">{value}</dd></div>;
 }

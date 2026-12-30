@@ -3,9 +3,12 @@ import { Server } from "socket.io";
 
 const dev = !process.argv.includes("--production") && process.env.NODE_ENV !== "production";
 process.env.NODE_ENV = dev ? "development" : "production";
-const { default: next } = await import("next");
 const hostname = dev ? "localhost" : "0.0.0.0";
 const port = Number(process.env.PORT || 3000);
+// After a form action redirects, Next.js fetches the next page from its own address. Behind an HTTPS proxy
+// it would guess https:// for this plain HTTP port and fail, so give it the real one.
+process.env.__NEXT_PRIVATE_ORIGIN ??= `http://${dev ? "localhost" : "127.0.0.1"}:${port}`;
+const { default: next } = await import("next");
 const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
 

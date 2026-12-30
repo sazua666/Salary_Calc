@@ -1,13 +1,9 @@
 import { connection } from "next/server";
+import { Card } from "@/components/ui/card";
 import { currentUser } from "@/lib/server/access";
 import { logFailure } from "@/lib/server/errors";
 import { listActiveRules } from "@/lib/server/tax-rules";
 import { CustomSalaryCalculator } from "./CustomSalaryCalculator";
-import { Card } from "@/components/ui/card";
-
-export function CalculatorLoading() {
-  return <Card className="mx-auto max-w-6xl p-8" role="status">Loading tax rules…</Card>;
-}
 
 export async function Calculator({ quick = false }: { quick?: boolean }) {
   await connection();
@@ -16,9 +12,9 @@ export async function Calculator({ quick = false }: { quick?: boolean }) {
   if (user.status === "rejected") logFailure("calculator.session", user.reason);
   if (rules.status === "rejected" || !rules.value.length) {
     return (
-      <Card className="mx-auto max-w-6xl p-8">
-        <h2 className="text-xl font-bold">Tax rules unavailable</h2>
-        <p className="mt-2 text-sm text-text-secondary">Try reloading the calculator in a moment.</p>
+      <Card className="mx-auto max-w-3xl p-8 text-center">
+        <h2 className="text-xl font-semibold">Tax rules unavailable</h2>
+        <p className="mt-2 text-text-secondary">Reload the page in a moment to use the calculator.</p>
       </Card>
     );
   }

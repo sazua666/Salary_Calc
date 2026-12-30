@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { AuthError } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { db } from "@/lib/db";
 import { loginSchema } from "@/lib/server/credentials";
@@ -12,7 +12,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   logger: {
     error(error) {
-      if (error.name !== "CredentialsSignin") logFailure("auth.error", error);
+      // A wrong password is expected. Compare the type, since production builds shorten class names.
+      if (!(error instanceof AuthError && error.type === "CredentialsSignin")) logFailure("auth.error", error);
     },
   },
   providers: [

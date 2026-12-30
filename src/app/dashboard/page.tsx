@@ -37,11 +37,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold">Calculation history</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Calculation history</h1>
           <p className="mt-1 text-sm text-text-secondary">{user.email}</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/salary-calculator" className="text-sm font-bold text-primary hover:underline">New calculation</Link>
+          <Link href="/salary-calculator" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">New calculation</Link>
           <form action={logoutAction}><Button variant="outline" type="submit">Sign out</Button></form>
         </div>
       </header>
@@ -60,7 +60,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Link>
         </Card>}
       {(history.page > 1 || history.hasNext) && (
-        <nav aria-label="History pages" className="flex items-center justify-center gap-6 text-sm">
+        <nav aria-label="History pages" className="flex min-h-11 items-center justify-center gap-6 text-sm">
           {history.page > 1 && <Link className="text-primary hover:underline" href={pageLink(history.page - 1)}>Previous</Link>}
           <span>Page {history.page}</span>
           {history.hasNext && history.page < 10000 && <Link className="text-primary hover:underline" href={pageLink(history.page + 1)}>Next</Link>}

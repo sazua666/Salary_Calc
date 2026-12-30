@@ -27,7 +27,22 @@ function serializeRule(row: RuleRow): RuleVersion {
   return { ...config, id: row.id, version: row.version, publishedAt: row.publishedAt.toISOString(), retiredAt: row.retiredAt?.toISOString() ?? null };
 }
 
-export async function listActiveRules() {
+// Kept on globalThis because Next.js can load this module more than once. The publish script runs in its own
+// process, so a new version can take up to five minutes to appear here.
+const shared = globalThis as typeof globalThis & { activeTaxRules?: { expires: number; rules: Promise<RuleVersion[]> } };
+
+export function listActiveRules() {
+  if (!shared.activeTaxRules || shared.activeTaxRules.expires < Date.now()) {
+    const entry = { expires: Date.now() + 5 * 60_000, rules: loadActiveRules() };
+    shared.activeTaxRules = entry;
+    entry.rules.catch(() => {
+      if (shared.activeTaxRules === entry) shared.activeTaxRules = undefined;
+    });
+  }
+  return shared.activeTaxRules.rules;
+}
+
+async function loadActiveRules() {
   const rows = await db.taxConfiguration.findMany({
     where: { retiredAt: null },
     include,
@@ -83,6 +98,7 @@ export async function publishRule(rawConfig: TaxConfigurationInput, expectedVers
       }
       return tx.taxConfiguration.create({ data: ruleData(config, (latest?.version ?? 0) + 1), include });
     });
+    shared.activeTaxRules = undefined;
     return serializeRule(next);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -94,6 +110,7 @@ export async function publishRule(rawConfig: TaxConfigurationInput, expectedVers
 
 export async function archiveRule(country: Country, taxYear: string, version: number) {
   const result = await db.taxConfiguration.updateMany({ where: { country, taxYear, version, retiredAt: null }, data: { retiredAt: new Date() } });
+  shared.activeTaxRules = undefined;
   return result.count > 0;
 }
 

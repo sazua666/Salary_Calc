@@ -1,11 +1,22 @@
 import { calculationInputSchema } from "./schemas";
-import type { CalculationInput, CalculationResult, TaxBracket, TaxRuleSet } from "./types";
+import type { CalculationInput, CalculationResult, ProfileSettings, TaxBracket, TaxRuleSet } from "./types";
 
 const roundMoney = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
 
 function progressiveTax(income: number, brackets: TaxBracket[]): number {
   return brackets.reduce((tax, band) =>
     tax + Math.max(0, Math.min(income, band.max ?? income) - band.min) * band.rate, 0);
+}
+
+/** Amounts that lower taxable income without lowering take-home pay. Zero unless the rule version sets the limits. */
+function oldRegimeRelief(input: CalculationInput, profile: ProfileSettings, employeePf: number) {
+  const { section80C = 0, hraReceived = 0, rentPaid = 0, basicPay = 0, rentCity = "other" } = input.oldRegime ?? {};
+  const deduction80C = Math.min(profile.section80CLimit ?? 0, section80C + employeePf);
+  if (!profile.hra) return { hraExempt: 0, deduction80C };
+  const { higherRateCities, higherRate, otherRate, rentOffsetRate } = profile.hra;
+  const cityRate = rentCity !== "other" && higherRateCities.includes(rentCity) ? higherRate : otherRate;
+  const hraExempt = roundMoney(Math.max(0, Math.min(hraReceived, rentPaid - basicPay * rentOffsetRate, basicPay * cityRate)));
+  return { hraExempt, deduction80C };
 }
 
 export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): CalculationResult {
@@ -28,7 +39,8 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
   const allowance = payroll.kind === "uk"
     ? Math.max(0, profile.allowance - Math.max(0, grossAnnual - payroll.taperStart) * payroll.taperRate)
     : profile.allowance;
-  const taxableIncome = roundMoney(Math.max(0, grossAnnual - allowance));
+  const { hraExempt, deduction80C } = oldRegimeRelief(input, profile, employeeContributions);
+  const taxableIncome = roundMoney(Math.max(0, grossAnnual - hraExempt - allowance - deduction80C));
   const baseTax = progressiveTax(taxableIncome, brackets);
   const rebate = profile.rebate;
   const incomeAfterRebate = rebate
@@ -58,6 +70,8 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
   }
   if (gratuity > 0) line("gratuity", "Gratuity included in CTC", gratuity, false);
   if (otherNonCash > 0) line("non-cash", "Other non-cash CTC parts", otherNonCash, false);
+  if (hraExempt > 0) line("hra", "HRA exempt from tax", hraExempt, false);
+  if (deduction80C > 0) line("80c", input.pf ? "80C deduction, including employee PF" : "80C deduction", deduction80C, false);
   if (payroll.kind === "india") {
     line("tax", "Income tax after rebate", incomeAfterRebate);
     if (taxWithSurcharge > incomeAfterRebate) line("surcharge", "Surcharge", taxWithSurcharge - incomeAfterRebate);

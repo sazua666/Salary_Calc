@@ -1,67 +1,80 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Calculator, CircleQuestionMark, Globe, History, Menu, X } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
 
+const links = [
+  { href: "/salary-calculator", label: "Calculator", icon: Calculator },
+  { href: "/countries", label: "Countries", icon: Globe },
+  { href: "/how-it-works", label: "How It Works", icon: CircleQuestionMark },
+];
+
 export function Navbar() {
+  const path = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const inHistory = path.startsWith("/dashboard");
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
+  const navLinks = links.map(({ href, label, icon: Icon }) => (
+    <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={() => setMenuOpen(false)}
+      className={cn("flex min-h-11 items-center gap-2.5 rounded-full border border-transparent px-4 text-sm font-medium text-text-primary transition-colors hover:bg-elevated",
+        path === href && "border-[var(--tint-border)] bg-[image:var(--tint)]")}>
+      <Icon size={18} aria-hidden="true" className={path === href ? "text-secondary" : undefined} />
+      {label}
+    </Link>
+  ));
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-[var(--background)]/80 border-b border-[var(--border-subtle)] transition-colors duration-200">
-      <div className="container mx-auto px-4">
-        <div className="h-16 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl tracking-tight text-[var(--text-primary)]">
-            SalaryCalc
-          </Link>
-
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-8 font-medium text-sm text-[var(--text-secondary)]">
-            <Link href="/salary-calculator" className="hover:text-[var(--primary)] transition-colors">
-              Calculator
-            </Link>
-            <Link href="/countries" className="hover:text-[var(--primary)] transition-colors">
-              Countries
-            </Link>
-            <Link href="/how-it-works" className="hover:text-[var(--primary)] transition-colors">
-              How It Works
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-background/80 backdrop-blur-md">
+      {/* Focus moves without changing the address, which may hold a shared calculation after the #. */}
+      <a href="#main-content" className={buttonClass("default", "fixed left-4 top-3 z-10 -translate-y-24 focus:translate-y-0")}
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}>
+        Skip to main content
+      </a>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
+          <Link href="/" className="inline-flex min-h-11 items-center justify-self-start text-xl font-bold tracking-tight">SalaryCalc</Link>
+          <nav aria-label="Main navigation" className="hidden rounded-full border border-[var(--glass-border)] bg-elevated/40 p-1 md:flex">{navLinks}</nav>
+          <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <ThemeToggle />
-            <Link href="/dashboard" className="hidden lg:block text-sm font-bold bg-[var(--primary)] text-[var(--background)] px-4 py-2 rounded-md hover:opacity-90 transition-opacity">
-              History
+            <Link href="/dashboard" aria-current={path === "/dashboard" ? "page" : undefined} className={buttonClass(inHistory ? "default" : "tint", "hidden md:inline-flex")}>
+              <History size={18} aria-hidden="true" /> History
             </Link>
-            <button
-              type="button"
-              className="lg:hidden flex items-center justify-center w-10 h-10 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--elevated)] transition-colors"
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-navigation"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            <button ref={menuButton} type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen((open) => !open)}
+              className="flex size-11 items-center justify-center rounded-full border border-[var(--glass-border)] bg-elevated/50 transition-colors hover:bg-elevated md:hidden">
+              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>
-
-        {menuOpen && (
-          <nav id="mobile-navigation" aria-label="Mobile navigation" className="lg:hidden flex flex-col gap-1 border-t border-[var(--border-subtle)] py-3 font-medium text-sm text-[var(--text-secondary)]">
-            <Link href="/salary-calculator" onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-[var(--elevated)] hover:text-[var(--primary)] transition-colors">
-              Calculator
+        <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menuOpen} className="border-t border-border-subtle py-3 md:hidden">
+          <div className="flex flex-col gap-1">
+            {navLinks}
+            <Link href="/dashboard" onClick={() => setMenuOpen(false)} aria-current={path === "/dashboard" ? "page" : undefined}
+              className={buttonClass(inHistory ? "default" : "tint", "mt-2")}>
+              <History size={18} aria-hidden="true" /> History
             </Link>
-            <Link href="/countries" onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-[var(--elevated)] hover:text-[var(--primary)] transition-colors">
-              Countries
-            </Link>
-            <Link href="/how-it-works" onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-[var(--elevated)] hover:text-[var(--primary)] transition-colors">
-              How It Works
-            </Link>
-            <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="mt-2 rounded-md bg-[var(--primary)] px-3 py-3 text-center font-bold text-[var(--background)] hover:opacity-90 transition-opacity">
-              History
-            </Link>
-          </nav>
-        )}
+          </div>
+        </nav>
       </div>
     </header>
   );

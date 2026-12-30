@@ -30,6 +30,13 @@ export const profileLabels = {
 };
 export const profileSchema = z.enum(["new", "old", "single", "joint", "separate", "head", "standard", "scotland"]);
 
+export const rentCities = {
+  mumbai: "Mumbai", delhi: "Delhi", kolkata: "Kolkata", chennai: "Chennai",
+  bengaluru: "Bengaluru", hyderabad: "Hyderabad", pune: "Pune", ahmedabad: "Ahmedabad",
+  other: "Another place",
+};
+export const rentCitySchema = z.enum(["mumbai", "delhi", "kolkata", "chennai", "bengaluru", "hyderabad", "pune", "ahmedabad", "other"]);
+
 function matchesCountryYear(country: z.infer<typeof countrySchema>, year: string): boolean {
   if (country === "usa") return year.length === 4;
   return year.length === 7 && Number(year.slice(0, 4)) + 1 === Number("20" + year.slice(-2));
@@ -51,6 +58,13 @@ export const calculationInputSchema = z.strictObject({
   pf: z.strictObject({ annualWages: money, capped: z.boolean() }).optional(),
   // Optional so that calculations saved before these fields existed still parse.
   ctcParts: z.strictObject({ gratuity: money.default(0), otherNonCash: money.default(0) }).optional(),
+  oldRegime: z.strictObject({
+    section80C: money.default(0),
+    hraReceived: money.default(0),
+    rentPaid: money.default(0),
+    basicPay: money.default(0),
+    rentCity: rentCitySchema.default("other"),
+  }).optional(),
 }).superRefine((value, ctx) => {
   if (!matchesCountryYear(value.country, value.taxYear)) {
     ctx.addIssue({ code: "custom", path: ["taxYear"], message: "Tax year does not match the country" });
@@ -79,6 +93,16 @@ export const calculationInputSchema = z.strictObject({
       ctx.addIssue({ code: "custom", path: ["ctcParts"], message: "PF wages, gratuity and non-cash parts together cannot exceed the base CTC" });
     }
   }
+  if (value.oldRegime) {
+    if (value.profile !== "old") {
+      ctx.addIssue({ code: "custom", path: ["profile"], message: "80C and HRA apply to the old regime only" });
+    }
+    const nonCash = (value.ctcParts?.gratuity ?? 0) + (value.ctcParts?.otherNonCash ?? 0);
+    if (value.oldRegime.basicPay + value.oldRegime.hraReceived + nonCash > value.salary) {
+      ctx.addIssue({ code: "custom", path: ["oldRegime", value.oldRegime.basicPay > value.oldRegime.hraReceived ? "basicPay" : "hraReceived"],
+        message: "Basic pay and HRA together cannot exceed the annual base amount" });
+    }
+  }
 });
 
 const bracketSchema = z.strictObject({ min: money, max: money.nullable(), rate });
@@ -88,6 +112,14 @@ const profileSettingsSchema = z.strictObject({
   cess: rate.optional(),
   surcharge: z.array(z.strictObject({ threshold: money, rate })).max(10).optional(),
   additionalMedicareThreshold: money.optional(),
+  // Optional so that rule versions published before these limits existed still parse.
+  section80CLimit: money.optional(),
+  hra: z.strictObject({
+    higherRateCities: z.array(rentCitySchema.exclude(["other"])).min(1),
+    higherRate: rate,
+    otherRate: rate,
+    rentOffsetRate: rate,
+  }).optional(),
 });
 
 const payrollSchema = z.discriminatedUnion("kind", [
@@ -146,7 +178,7 @@ export const taxConfigurationSchema = z.strictObject({
     if (value.country === "usa" && settings.additionalMedicareThreshold === undefined) {
       ctx.addIssue({ code: "custom", path: ["settings", "profiles", profile], message: "Additional Medicare threshold is required" });
     }
-    if (value.country !== "india" && (settings.rebate || settings.cess !== undefined || settings.surcharge)) {
+    if (value.country !== "india" && (settings.rebate || settings.cess !== undefined || settings.surcharge || settings.section80CLimit !== undefined || settings.hra)) {
       ctx.addIssue({ code: "custom", path: ["settings", "profiles", profile], message: "India-only rules in another country's profile" });
     }
     if (settings.surcharge?.some((tier, index, tiers) => index > 0 &&

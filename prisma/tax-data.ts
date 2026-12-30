@@ -1,4 +1,4 @@
-import type { TaxBracket, TaxConfigurationInput } from "../src/tax/engine/types";
+import type { ProfileSettings, TaxBracket, TaxConfigurationInput } from "../src/tax/engine/types";
 
 function bands(upperBounds: number[], rates: number[]): TaxBracket[] {
   return rates.map((rate, index) => ({
@@ -17,6 +17,20 @@ const indiaSurcharge = [
 // 2026-27 uses the current ceiling for a full year. Checked 2026-12-30:
 // https://www.pib.gov.in/PressReleasePage.aspx?PRID=2311968
 const indiaPayroll = (pfAnnualCap: number) => ({ kind: "india" as const, employeePfRate: 0.12, employerPfRate: 0.12, pfAnnualCap });
+type RentCity = NonNullable<ProfileSettings["hra"]>["higherRateCities"][number];
+// Old-regime reliefs, checked 2026-12-31. The 80C limit is 1,50,000 in both years:
+// 2025-26: https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1
+// 2026-27 (section 123 and Schedule XV, which list employee PF): https://www.incometaxindia.gov.in/w/section-123-96
+// HRA is exempt up to the least of the allowance, rent above 10% of basic pay and DA, or 50% / 40% of basic pay and DA:
+// 2025-26 (section 10(13A), rule 2A): https://wm.incometaxindia.gov.in/web/guest/w/allowances-allowable-to-tax-payer
+// 2026-27 (rule 279, which adds four cities to the 50% list): https://wm.incometaxindia.gov.in/web/guest/w/rule-279-1
+const metros: RentCity[] = ["mumbai", "delhi", "kolkata", "chennai"];
+const indiaProfiles = (higherRateCities: RentCity[]): TaxConfigurationInput["settings"]["profiles"] => ({
+  new: { allowance: 75000, rebate: { threshold: 1200000, limit: 60000, marginalRelief: true }, cess: 0.04, surcharge: indiaSurcharge },
+  old: { allowance: 50000, rebate: { threshold: 500000, limit: 12500, marginalRelief: false }, cess: 0.04,
+    surcharge: [...indiaSurcharge, { threshold: 50_000_000, rate: 0.37 }],
+    section80CLimit: 150000, hra: { higherRateCities, higherRate: 0.5, otherRate: 0.4, rentOffsetRate: 0.1 } },
+});
 const indiaRules: TaxConfigurationInput = {
   country: "india",
   taxYear: "2026-27",
@@ -25,11 +39,7 @@ const indiaRules: TaxConfigurationInput = {
   effectiveFrom: "2026-04-01",
   lastReviewed: "2026-12-03",
   settings: {
-    profiles: {
-      new: { allowance: 75000, rebate: { threshold: 1200000, limit: 60000, marginalRelief: true }, cess: 0.04, surcharge: indiaSurcharge },
-      old: { allowance: 50000, rebate: { threshold: 500000, limit: 12500, marginalRelief: false }, cess: 0.04,
-        surcharge: [...indiaSurcharge, { threshold: 50_000_000, rate: 0.37 }] },
-    },
+    profiles: indiaProfiles([...metros, "bengaluru", "hyderabad", "pune", "ahmedabad"]),
     payroll: indiaPayroll(300000),
   },
   brackets: {
@@ -126,7 +136,7 @@ export const seedConfigurations: TaxConfigurationInput[] = [
     ...indiaRules,
     taxYear: "2025-26", effectiveFrom: "2025-04-01",
     sourceUrl: "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
-    settings: { ...indiaRules.settings, payroll: indiaPayroll(180000) },
+    settings: { profiles: indiaProfiles(metros), payroll: indiaPayroll(180000) },
   },
   usaRules("2027"), usaRules("2026"), usaRules("2025"), ukRules("2026-27"), ukRules("2025-26"),
 ];

@@ -60,14 +60,14 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
           const checked = selected.includes(item.id);
           return (
             <li key={item.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-                <div className="flex min-w-0 items-start gap-3">
-                  <input className="mt-1 size-4 shrink-0 accent-primary" type="checkbox" name="id" value={item.id}
+              <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+                <div className="flex min-w-0 items-start gap-4">
+                  <input className="checkbox" type="checkbox" name="id" value={item.id}
                     checked={checked} disabled={pending}
                     aria-label={"Select " + countries[item.country].label + " " + moneyFor(item.country, item.inputAmount) + " " + savedDate(item.createdAt)}
                     onChange={() => setSelected((current) => checked ? current.filter((id) => id !== item.id) : [...current, item.id])} />
                   <div className="min-w-0">
-                    <p className="font-bold">
+                    <p className="font-semibold">
                       {countries[item.country].label} · {item.taxYear}
                     </p>
                     <p className="text-sm text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt)}</p>
@@ -75,7 +75,7 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                   </div>
                 </div>
                 <div className="space-y-1 text-sm sm:text-right">
-                  <p className="font-mono font-bold text-primary">{moneyFor(item.country, item.netAnnual)} take-home / year</p>
+                  <p className="text-base font-semibold text-primary">{moneyFor(item.country, item.netAnnual)} take-home / year</p>
                   <p className="text-text-secondary">{moneyFor(item.country, item.inputAmount)} input</p>
                   <CalculationExport id={item.id} disabled={pending} />
                 </div>
