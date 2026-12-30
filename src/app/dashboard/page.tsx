@@ -9,7 +9,7 @@ import { HistoryList } from "./HistoryList";
 import { HistoryFilters } from "./HistoryFilters";
 
 const notices: Record<string, string> = {
-  deleted: "Calculation deleted.",
+  deleted: "Deleted from your history.",
   unavailable: "That calculation is unavailable.",
   "rate-limit": "Too many attempts. Try again shortly.",
   error: "The calculation could not be deleted. Try again.",

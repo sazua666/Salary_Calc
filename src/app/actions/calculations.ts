@@ -28,11 +28,9 @@ export async function deleteSelectedCalculationsAction(ids: string[]) {
     const user = await requireUser();
     const selected = z.array(recordIdSchema).min(1).max(20).parse(ids);
     await enforceRateLimit("calculation-write", user.id, 40, 60);
-    const result = await db.salaryCalculation.deleteMany({
-      where: { userId: user.id, id: { in: selected } },
-    });
+    await db.salaryCalculation.deleteMany({ where: { userId: user.id, id: { in: selected } } });
     revalidatePath("/dashboard");
-    return { count: result.count };
+    return {};
   } catch (error) {
     return { error: publicError(error, "calculation.delete_selected").message };
   }

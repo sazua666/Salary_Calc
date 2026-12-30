@@ -24,7 +24,7 @@ type HistoryItem = {
 export function HistoryList({ items }: { items: HistoryItem[] }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const router = useRouter();
 
   function deleteSelected() {
@@ -32,14 +32,14 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
     startTransition(async () => {
       try {
         const response = await deleteSelectedCalculationsAction(selected);
-        if (response.error) setMessage(response.error);
+        if (response.error) setError(response.error);
         else {
-          setSelected([]);
-          setMessage("Deleted " + response.count + " calculation(s).");
-          router.refresh();
+          const params = new URLSearchParams(window.location.search);
+          params.set("notice", "deleted");
+          router.replace("/dashboard?" + params, { scroll: false });
         }
       } catch {
-        setMessage("Unable to delete. Check your connection and try again.");
+        setError("Unable to delete. Check your connection and try again.");
       }
     });
   }
@@ -54,7 +54,7 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
           <Button type="submit" disabled={pending || selected.length !== 2}>Compare selected</Button>
         </div>
       </div>
-      {message && <p role="status" className="text-sm text-text-secondary">{message}</p>}
+      {error && <p role="alert" className="text-sm text-critical">{error}</p>}
       <ul className="space-y-3">
         {items.map((item) => {
           const checked = selected.includes(item.id);
