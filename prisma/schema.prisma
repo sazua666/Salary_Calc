@@ -21,6 +21,8 @@ enum UserRole {
 model User {
   id           String              @id @default(cuid())
   email        String              @unique @db.VarChar(254)
+  // Chosen at sign-up. Empty on older accounts, or when someone else took the name first.
+  username     String?             @unique @db.VarChar(30)
   // The matching Supabase Auth user. Filled in on the first sign-in.
   authId       String?             @unique @db.Uuid
   // Only on accounts created before the move to Supabase Auth. No longer read.

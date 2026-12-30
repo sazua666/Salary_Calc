@@ -30,7 +30,7 @@ export function SaveCalculation({ input, ruleId }: { input: CalculationInput; ru
   }
 
   if (saved) {
-    return <p role="status" className="tint-panel p-4">Calculation saved. <Link className="font-semibold underline" href="/dashboard">View in history</Link></p>;
+    return <p role="status" className="note p-4">Calculation saved. <Link className="font-semibold underline" href="/dashboard">View in history</Link></p>;
   }
   return (
     <div className="space-y-3">
@@ -39,7 +39,7 @@ export function SaveCalculation({ input, ruleId }: { input: CalculationInput; ru
         <textarea aria-label="Calculation note" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500}
           disabled={pending} className="field mt-1" rows={2} />
       </details>
-      <Button type="button" onClick={save} disabled={pending} className="w-full">{pending ? "Saving…" : "Save calculation"}</Button>
+      <Button variant="tint" type="button" onClick={save} disabled={pending} className="w-full">{pending ? "Saving…" : "Save calculation"}</Button>
       {error && <p role="alert" className="text-sm text-critical">{error}</p>}
     </div>
   );

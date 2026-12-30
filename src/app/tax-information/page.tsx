@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/card";
 import { currentRules } from "@/lib/server/current-rules";
 
 export const metadata: Metadata = {
-  title: "Tax Information | SalaryCalc",
-  description: "A plain-language overview of the tax assumptions used by SalaryCalc for India, the USA, and the UK.",
+  title: "Current Tax Rates for India, the US and the UK",
+  description: "The income tax bands, standard deductions and payroll contributions SalaryCalc uses for India, the US and the UK, each linked to its official source.",
 };
 
 const steps = [
@@ -21,12 +21,12 @@ export default async function TaxInformationPage() {
   const rules = await currentRules();
   return (
     <PageShell>
-      <PageHeader eyebrow="Tax information" title="The rules behind" accent="your estimate.">
+      <PageHeader title="The rules behind your estimate.">
         What SalaryCalc includes, which tax year it uses, and where to check the official rules.
       </PageHeader>
       <CountryRules rules={rules} />
       <Card className="mt-8 p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold">How to use these estimates</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-0.02em]">How to use these estimates</h2>
         <ol className="mt-5 grid gap-6 md:grid-cols-3">
           {steps.map(([title, text], index) => (
             <li key={title}>

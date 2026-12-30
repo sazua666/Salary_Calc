@@ -1,0 +1,1 @@
+SalaryCalc: What do you actually take home? A bar shows the part of your pay you keep and the part that goes to tax.

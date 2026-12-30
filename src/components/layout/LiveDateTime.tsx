@@ -8,7 +8,7 @@ export function LiveDateTime() {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      // Format: 16 Sep 2026 · 4:42 PM IST
+      // Format: 16 Sep 2026, 4:42 PM IST
       const datePart = new Intl.DateTimeFormat(undefined, {
         day: "numeric",
         month: "short",
@@ -21,7 +21,7 @@ export function LiveDateTime() {
         timeZoneName: "short",
       }).format(now);
 
-      setTimeStr(`${datePart} · ${timePart}`);
+      setTimeStr(`${datePart}, ${timePart}`);
     };
 
     const initial = setTimeout(updateTime, 0);
@@ -32,11 +32,5 @@ export function LiveDateTime() {
     };
   }, []);
 
-  if (!timeStr) {
-    return <p>Loading local time…</p>;
-  }
-
-  return (
-    <p>Local time: {timeStr}</p>
-  );
+  return <p className="min-h-6">{timeStr && "Local time: " + timeStr}</p>;
 }

@@ -32,7 +32,7 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
         </Card>
         <Card className="min-w-0 space-y-3 p-6">
           <h2 className="text-xl font-semibold">Saved estimate</h2>
-          <p className="text-2xl font-bold tabular-nums text-primary">{money(result.netAnnual)} / year</p>
+          <p className="font-display text-2xl font-medium text-primary">{money(result.netAnnual)} / year</p>
           <dl className="space-y-2 text-sm">
             <Row label="Monthly take-home" value={money(result.netMonthly)} />
             <Row label="Taxable income" value={money(result.taxableIncome)} />
@@ -43,7 +43,7 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
             <Row label="Effective income-tax rate" value={result.effectiveTaxRate.toFixed(2) + "%"} />
           </dl>
           <p className="text-sm text-text-secondary">
-            Rules version {result.metadata.rulesVersion} · <a className="text-primary hover:underline" href={result.metadata.sourceUrl} rel="noreferrer" target="_blank">{result.metadata.sourceName}</a>
+            Rules version {result.metadata.rulesVersion} · <a className="text-secondary hover:underline" href={result.metadata.sourceUrl} rel="noreferrer" target="_blank">{result.metadata.sourceName}</a>
           </p>
         </Card>
       </div>
@@ -56,5 +56,5 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
 }
 
 function Row({ label, value }: { label: string; value: string }) {
-  return <div className="flex justify-between gap-4"><dt className="text-text-secondary">{label}</dt><dd className="shrink-0 font-medium tabular-nums">{value}</dd></div>;
+  return <div className="flex justify-between gap-4"><dt className="text-text-secondary">{label}</dt><dd className="shrink-0 font-medium">{value}</dd></div>;
 }

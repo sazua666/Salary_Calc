@@ -1,12 +1,16 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import dynamic from "next/dynamic";
 import { Card } from "@/components/ui/card";
 import type { ComparePoint } from "@/tax/compare-tax";
 import { countries, countrySchema } from "@/tax/engine/schemas";
 import type { Country } from "@/tax/engine/types";
 import { conversionSource, incomeHistory, incomeSource, localPerDollar } from "@/tax/data/world-bank";
+import type { LinePlotProps } from "./LinePlot";
+
+// The drawing code is the largest part of the page, so it loads after the text and tables are shown.
+const LinePlot = dynamic(() => import("./LinePlot").then((file) => file.LinePlot), { ssr: false });
 
 const names: Record<Country, string> = { india: "India", usa: "USA", uk: "UK" };
 const dollars = (value: number) => "$" + value.toLocaleString("en-US");
@@ -19,77 +23,25 @@ function localSalary(country: Country, x: number) {
   return new Intl.NumberFormat(locale, { style: "currency", currency, notation: "compact", maximumSignificantDigits: 3 }).format(x * localPerDollar[country]);
 }
 
-type LineCardProps = {
+type LineCardProps = Omit<LinePlotProps, "lines"> & {
   title: string;
   summary: string;
-  data: ComparePoint[];
   xLabel: string;
-  xTicks: number[];
-  yTicks: number[];
-  formatX: (value: number) => string;
-  formatXTick: (value: number) => string;
-  formatY: (value: number) => string;
-  formatYTick: (value: number) => string;
-  detail?: (country: Country, x: number) => string;
   tableRows: ComparePoint[];
   children: ReactNode;
 };
 
-function LineCard({ title, summary, data, xLabel, xTicks, yTicks, formatX, formatXTick, formatY, formatYTick, detail, tableRows, children }: LineCardProps) {
+function LineCard({ title, summary, xLabel, tableRows, children, ...plot }: LineCardProps) {
+  const { data, formatX, formatY } = plot;
   const id = useId();
   const shown = countrySchema.options.filter((country) => data.some((point) => point[country] !== undefined));
-  const tick = { fill: "var(--text-muted)", fontSize: 12 };
   return (
     <Card className="flex min-w-0 flex-col p-5 sm:p-6">
       <figure aria-labelledby={id} className="flex flex-1 flex-col">
         <h3 id={id} className="text-lg font-semibold">{title}</h3>
         <p className="mt-1 text-sm text-text-secondary">{summary}</p>
         <div className="mt-5 h-72 sm:h-80">
-          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 520, height: 288 }}>
-            <LineChart data={data} margin={{ top: 8, right: 44, bottom: 0, left: 0 }}>
-              <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
-              <XAxis dataKey="x" type="number" domain={["dataMin", "dataMax"]} ticks={xTicks} tickFormatter={formatXTick} tick={tick} tickLine={false} axisLine={{ stroke: "var(--field-border)" }} tickMargin={8} />
-              <YAxis domain={[0, yTicks[yTicks.length - 1]]} ticks={yTicks} tickFormatter={formatYTick} tick={tick} tickLine={false} axisLine={false} width={44} />
-              <Tooltip
-                cursor={{ stroke: "var(--field-border)" }}
-                content={({ active, payload }) => {
-                  const point: ComparePoint | undefined = active ? payload?.[0]?.payload : undefined;
-                  if (!point) return null;
-                  return (
-                    <div className="rounded-xl border border-border-subtle bg-elevated px-4 py-3 text-sm shadow-xl">
-                      <p className="font-semibold">{formatX(point.x)}</p>
-                      <ul className="mt-2 space-y-1.5">
-                        {shown.map((country) => (
-                          <li key={country} className="flex items-center gap-2">
-                            <span aria-hidden="true" className="h-0.5 w-4 rounded-full" style={{ background: `var(--chart-${country})` }} />
-                            <span className="text-text-secondary">{names[country]}{detail && " " + detail(country, point.x)}</span>
-                            <span className="ml-auto pl-4 font-semibold tabular-nums">{formatY(point[country] ?? 0)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                }}
-              />
-              {shown.map((country) => (
-                <Line
-                  key={country}
-                  dataKey={country}
-                  name={names[country]}
-                  type="linear"
-                  stroke={`var(--chart-${country})`}
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  dot={false}
-                  activeDot={{ r: 5, stroke: "var(--elevated)", strokeWidth: 2 }}
-                  label={({ x, y, index }) => index === data.length - 1
-                    ? <text key={country} x={Number(x) + 8} y={Number(y)} dominantBaseline="central" fill="var(--text-primary)" fontSize={13} fontWeight={600}>{names[country]}</text>
-                    : <g key={country + index} />}
-                />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
+          <LinePlot {...plot} lines={shown.map((country) => ({ country, name: names[country] }))} />
         </div>
         <p className="mt-1 text-center text-xs text-text-muted">{xLabel}</p>
         <figcaption className="mt-4 text-sm text-text-secondary">{children}</figcaption>
@@ -97,7 +49,7 @@ function LineCard({ title, summary, data, xLabel, xTicks, yTicks, formatX, forma
       <details className="mt-3 text-sm">
         <summary className="inline-flex min-h-11 items-center font-medium text-secondary underline underline-offset-4">Show the figures as a table</summary>
         <div className="max-h-80 overflow-auto" tabIndex={0} role="region" aria-label={title + ", figures"}>
-          <table className="w-full text-right tabular-nums">
+          <table className="w-full text-right">
             <thead className="text-text-secondary">
               <tr><th scope="col" className="py-2 text-left font-medium">{xLabel}</th>{shown.map((country) => <th key={country} scope="col" className="py-2 pl-3 font-medium">{names[country]}</th>)}</tr>
             </thead>

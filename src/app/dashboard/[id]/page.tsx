@@ -17,10 +17,10 @@ export default async function CalculationDetail({ params }: { params: Promise<{ 
   const { country } = item;
   return (
     <>
-      <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline" href="/dashboard"><ChevronLeft size={18} aria-hidden="true" /> History</Link>
+      <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-secondary hover:underline" href="/dashboard"><ChevronLeft size={18} aria-hidden="true" /> History</Link>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">{countries[country].label} · {item.taxYear}</h1>
+          <h1 className="text-3xl font-medium tracking-[-0.02em]">{countries[country].label} · {item.taxYear}</h1>
           <p className="mt-1 text-text-secondary">{profileLabels[item.profile]} · Saved <SavedDate iso={item.createdAt} /></p>
         </div>
         <DeleteForm id={item.id} />

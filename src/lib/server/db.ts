@@ -1,5 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as typeof globalThis & { salaryPrisma?: PrismaClient };
 
@@ -15,3 +15,6 @@ function createClient() {
 
 // Shared because Next.js can load this module more than once, and each client opens its own connections.
 export const db = (globalForPrisma.salaryPrisma ??= createClient());
+
+/** True when a value that must be unique is already in use. */
+export const isDuplicate = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";

@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "./db";
+import { db, isDuplicate } from "./db";
 import { profileSchema, taxConfigurationSchema } from "@/tax/engine/schemas";
 import type { Country, TaxConfigurationInput, TaxRuleSet } from "@/tax/engine/types";
 
@@ -101,7 +101,7 @@ export async function publishRule(rawConfig: TaxConfigurationInput, expectedVers
     shared.activeTaxRules = undefined;
     return serializeRule(next);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (isDuplicate(error)) {
       throw new RuleConflict("Rule version changed. Reload before publishing.");
     }
     throw error;
@@ -124,7 +124,7 @@ export async function seedRule(rawConfig: TaxConfigurationInput) {
     await db.taxConfiguration.create({ data: ruleData(config, 1) });
     return true;
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return false;
+    if (isDuplicate(error)) return false;
     throw error;
   }
 }

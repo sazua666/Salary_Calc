@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | SalaryCalc",
-  description: "Learn how SalaryCalc handles your information.",
+  title: "Privacy Policy",
+  description: "What SalaryCalc stores, what stays in your browser, and how to download or delete your data.",
 };
 
 const sections = [
@@ -21,7 +21,7 @@ const sections = [
   },
   {
     title: "Accounts and security",
-    body: "Accounts use an email address and a password. Supabase handles sign-in and stores the password only in hashed form. Brevo delivers the emails that confirm your address and reset your password. Neither email contains salary details. A session cookie keeps you signed in for up to eight hours. Short-lived rate-limit records help protect accounts and the service. Calculator inputs do not require bank details, tax identification numbers, or payment information.",
+    body: "Accounts use a username, an email address and a password. Your username is shown only to you. Supabase handles sign-in and stores the password only in hashed form. Brevo delivers the emails that confirm your address and reset your password. Neither email contains salary details. A session cookie keeps you signed in for up to eight hours. Short-lived rate-limit records help protect accounts and the service. Calculator inputs do not require bank details, tax identification numbers, or payment information.",
   },
   {
     title: "Your data and your choices",
@@ -39,7 +39,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <PolicyPage eyebrow="Privacy" title="Your information," accent="kept simple." effective="December 31, 2026" sections={sections}
+    <PolicyPage title="Your information, kept simple." effective="December 31, 2026" sections={sections}
       intro="Use the calculator without an account, or sign in to keep a private calculation history." />
   );
 }
