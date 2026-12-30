@@ -22,7 +22,7 @@ export function Footer() {
           </div>
           <nav aria-label="Footer navigation" className="columns-2 gap-x-6 self-start text-base">
             {links.map(([href, label]) => (
-              <Link key={href} href={href} className="flex min-h-11 items-center hover:text-primary hover:underline">{label}</Link>
+              <Link key={href} href={href} className="flex min-h-11 break-inside-avoid items-center hover:text-primary hover:underline">{label}</Link>
             ))}
           </nav>
           <div className="space-y-3">
