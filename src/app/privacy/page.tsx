@@ -21,7 +21,7 @@ const sections = [
   },
   {
     title: "Accounts and security",
-    body: "Accounts use an email address and a password. Supabase handles sign-in and stores the password only in hashed form. Brevo delivers the emails that confirm your address and reset your password. Neither email contains salary details. A session cookie keeps you signed in for up to eight hours. Short-lived rate-limit records help protect accounts and the service. Calculator inputs do not require bank details, tax identification numbers, or payment information.",
+    body: "Accounts use a username, an email address and a password. Your username is shown only to you. Supabase handles sign-in and stores the password only in hashed form. Brevo delivers the emails that confirm your address and reset your password. Neither email contains salary details. A session cookie keeps you signed in for up to eight hours. Short-lived rate-limit records help protect accounts and the service. Calculator inputs do not require bank details, tax identification numbers, or payment information.",
   },
   {
     title: "Your data and your choices",

@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     requireSameOrigin(request);
     const user = await requireUser();
     await enforceRateLimit("account-export", user.id, 10, 3600);
-    const response = privateJson({ exportedAt: new Date().toISOString(), email: user.email, calculations: await exportCalculations(user.id) });
+    const response = privateJson({ exportedAt: new Date().toISOString(), username: user.username, email: user.email, calculations: await exportCalculations(user.id) });
     response.headers.set("Content-Disposition", 'attachment; filename="salarycalc-data.json"');
     return response;
   } catch (error) {

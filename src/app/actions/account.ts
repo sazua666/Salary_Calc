@@ -1,9 +1,10 @@
 "use server";
 
 import { isAuthApiError } from "@supabase/supabase-js";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/server/db";
+import { db, isDuplicate } from "@/lib/server/db";
 import { loginDestination } from "@/lib/login-destination";
 import { cleanUsername, usernameHint } from "@/lib/username";
 import { requireUser } from "@/lib/server/access";
@@ -125,6 +126,20 @@ export async function resetPasswordAction(_state: AccountFormState, form: FormDa
     return failure(error, "account.reset_password");
   }
   redirect("/login?notice=password");
+}
+
+export async function changeUsernameAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const username = cleanUsername(form.get("username"));
+  if (!username) return { error: usernameHint };
+  try {
+    const user = await requireUser();
+    await enforceRateLimit("account-username", user.id, 20, 3600);
+    await db.user.update({ where: { id: user.id }, data: { username }, select: { id: true } });
+  } catch (error) {
+    return isDuplicate(error) ? usernameTaken : failure(error, "account.username");
+  }
+  revalidatePath("/account");
+  return { sent: true };
 }
 
 export async function deleteAccountAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
