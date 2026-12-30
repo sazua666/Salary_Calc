@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cleanAmount, cursorAfter, groupAmount } from "./amount";
@@ -16,19 +17,34 @@ export function SelectField({ label, value, onChange, children }: {
   );
 }
 
-/** A row of equal-width choices, for two or three short options. */
+// Opening another page rebuilds the row, so the chosen link takes the keyboard focus back.
+let linkFollowed = false;
+function takeFocus(link: HTMLAnchorElement | null) {
+  if (link && linkFollowed) {
+    linkFollowed = false;
+    link.focus({ preventScroll: true });
+  }
+}
+
+/** A row of equal-width choices, for two or three short options. An option with an address opens that page in place. */
 export function Segmented<T extends string>({ label, options, value, onChange, className }: {
-  label: string; options: { value: T; content: ReactNode }[]; value: T; onChange: (value: T) => void; className?: string;
+  label: string; options: { value: T; content: ReactNode; href?: string }[]; value: T; onChange: (value: T) => void; className?: string;
 }) {
   return (
     <div role="group" aria-label={label} className={cn("grid auto-cols-fr grid-flow-col rounded-md border border-border-strong p-0.5", className)}>
-      {options.map((option) => (
-        <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          className={cn("flex min-h-10 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded px-2 text-sm font-medium transition-colors",
-            value === option.value ? "bg-primary text-on-primary" : "text-text-secondary hover:bg-elevated hover:text-text-primary")}>
-          {option.content}
-        </button>
-      ))}
+      {options.map((option) => {
+        const chosen = value === option.value;
+        const style = cn("flex min-h-10 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded px-2 text-sm font-medium transition-colors",
+          chosen ? "bg-primary text-on-primary" : "text-text-secondary hover:bg-elevated hover:text-text-primary");
+        return option.href ? (
+          <Link key={option.value} href={option.href} prefetch scroll={false} aria-current={chosen ? "page" : undefined} className={style}
+            ref={chosen ? takeFocus : undefined} onNavigate={() => { linkFollowed = !chosen; }}>
+            {option.content}
+          </Link>
+        ) : (
+          <button key={option.value} type="button" aria-pressed={chosen} onClick={() => onChange(option.value)} className={style}>{option.content}</button>
+        );
+      })}
     </div>
   );
 }
