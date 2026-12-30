@@ -2,17 +2,21 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { loginAction, registerAction } from "@/app/actions/account";
+import { loginAction, registerAction, requestResetAction } from "@/app/actions/account";
 import { PasswordField } from "@/components/PasswordField";
 import { Button } from "@/components/ui/button";
 
-export type AccountFormMode = "login" | "register";
+export type AccountFormMode = "login" | "register" | "reset";
 
 const modes = {
   login: { action: loginAction, submit: "Sign in", sent: "" },
   register: {
     action: registerAction, submit: "Create account",
     sent: "Check your email for a link to finish creating your account. If you already have an account with this address, sign in instead.",
+  },
+  reset: {
+    action: requestResetAction, submit: "Send reset link",
+    sent: "If an account uses this address, a reset link is on its way. It works once and expires within an hour.",
   },
 };
 
@@ -37,12 +41,13 @@ export function AccountForm({ mode, destination }: { mode: AccountFormMode; dest
         Email address
         <input className="field mt-2" type="email" autoComplete="username" name="email" required maxLength={254} />
       </label>
-      <PasswordField label="Password" isNew={mode === "register"} />
+      {mode !== "reset" && <PasswordField label="Password" isNew={mode === "register"} />}
       {state.error && <p role="alert" className="text-sm text-critical">{state.error}</p>}
       <Button disabled={pending} type="submit" className="w-full">{pending ? "Please wait…" : submit}</Button>
       <div className="flex flex-wrap items-center justify-center gap-x-6">
         {mode !== "login" && <Link className={linkClass} href={linkTo("login")}>Sign in instead</Link>}
         {mode === "login" && <Link className={linkClass} href={linkTo("register")}>Create an account</Link>}
+        {mode === "login" && <Link className={linkClass} href={linkTo("reset")}>Forgot your password?</Link>}
       </div>
     </form>
   );

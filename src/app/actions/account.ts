@@ -4,7 +4,7 @@ import { isAuthApiError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { loginDestination } from "@/lib/login-destination";
-import { linkTokenSchema, loginSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";
+import { emailSchema, linkTokenSchema, loginSchema, newPasswordSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";
 import { publicError, RequestError } from "@/lib/server/errors";
 import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
 import { isRefused, oneOffClient, visitorSession } from "@/lib/server/supabase";
@@ -62,6 +62,20 @@ export async function registerAction(_state: AccountFormState, form: FormData): 
   return { sent: true };
 }
 
+export async function requestResetAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const email = emailSchema.safeParse(form.get("email"));
+  if (!email.success) return { error: "Enter a valid email." };
+  try {
+    await limitAddress("reset-request", 8, 60, 3600);
+    await enforceRateLimit("reset-account", email.data, 3, 3600);
+    const { error } = await oneOffClient().auth.resetPasswordForEmail(email.data);
+    if (error) throw error;
+  } catch (error) {
+    return failure(error, "account.reset_request");
+  }
+  return { sent: true };
+}
+
 /** Confirms the address but does not sign in: only the password's owner should get a session. */
 export async function confirmEmailAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
   const token = linkTokenSchema.safeParse(form.get("token"));
@@ -77,6 +91,30 @@ export async function confirmEmailAction(_state: AccountFormState, form: FormDat
     return failure(error, "account.confirm_email");
   }
   redirect("/login?notice=confirmed");
+}
+
+export async function resetPasswordAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const token = linkTokenSchema.safeParse(form.get("token"));
+  if (!token.success) return expiredLink;
+  // Checked before the link is used, because it works once.
+  const password = newPasswordSchema.safeParse(form.get("password"));
+  if (!password.success) return { error: passwordHint };
+  try {
+    await limitAddress("link-use", 20, 120, 900);
+    const client = oneOffClient();
+    const { error } = await client.auth.verifyOtp({ token_hash: token.data, type: "recovery" });
+    if (error && isRefused(error)) return expiredLink;
+    if (error) throw error;
+    const changed = await client.auth.updateUser({ password: password.data });
+    // Signs out every device, including one that knew the old password.
+    const ended = await client.auth.signOut({ scope: "global" });
+    if (changed.error?.code === "weak_password") return { error: "That password is too easy to guess, and this link is now used.", linkUsed: true };
+    if (changed.error && changed.error.code !== "same_password") throw changed.error;
+    if (ended.error) throw ended.error;
+  } catch (error) {
+    return failure(error, "account.reset_password");
+  }
+  redirect("/login?notice=password");
 }
 
 export async function logoutAction() {

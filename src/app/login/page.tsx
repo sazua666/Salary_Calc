@@ -11,17 +11,20 @@ export const metadata: Metadata = { title: "Sign in | SalaryCalc", robots: { ind
 const headings: Record<AccountFormMode, { title: string; intro: string }> = {
   login: { title: "Sign in", intro: "Save and compare your salary estimates across tax years." },
   register: { title: "Create an account", intro: "Save and compare your salary estimates across tax years." },
+  reset: { title: "Reset your password", intro: "Enter your email and we will send you a link to choose a new password." },
 };
 const notices: Record<string, string> = {
   confirmed: "Your email is confirmed. Sign in to continue.",
+  password: "Your password was changed. Sign in with the new one.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
-  const mode = query.mode === "register" ? "register" : "login";
+  const mode = query.mode === "register" || query.mode === "reset" ? query.mode : "login";
   const notice = typeof query.notice === "string" && Object.hasOwn(notices, query.notice) ? notices[query.notice] : undefined;
   const destination = loginDestination(query.next);
-  if (await currentUser()) redirect(destination);
+  // A signed-in visitor can still ask for a reset link, to change their password.
+  if (mode !== "reset" && await currentUser()) redirect(destination);
   return (
     <PageShell className="max-w-xl pt-12 sm:pt-16">
       <Card className="glow-card p-6 sm:p-9">
