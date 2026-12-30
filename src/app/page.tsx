@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, CalendarDays, ChevronRight, Globe, Landmark, ListChecks } from "lucide-react";
 import { Calculator } from "@/components/calculator/Calculator";
+import { CountryLinks } from "@/components/countries/CountryLinks";
 import { PageHeader, PageShell, SectionHeading } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/card";
 
@@ -32,6 +33,11 @@ export default function Home() {
             <p className="mt-2 text-text-secondary">{text}</p>
           </Card>
         ))}
+      </section>
+
+      <section className="mx-auto max-w-6xl pt-16">
+        <SectionHeading title="Salary calculators by country" />
+        <CountryLinks />
       </section>
 
       <section className="mx-auto max-w-6xl pt-16">

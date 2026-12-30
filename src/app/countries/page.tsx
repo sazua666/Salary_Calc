@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { IncomeChart, TaxShareChart } from "@/components/countries/CountryCharts";
+import { CountryLinks } from "@/components/countries/CountryLinks";
 import { CountryRules } from "@/components/countries/CountryRules";
 import { ShareKept } from "@/components/countries/ShareKept";
 import { PageHeader, PageShell, SectionHeading } from "@/components/layout/PageShell";
-import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { currentRules } from "@/lib/server/current-rules";
 import { taxShares } from "@/tax/compare-tax";
@@ -45,9 +44,13 @@ export default async function CountriesPage() {
             compare tax only, not living costs or public services.
           </SectionHeading>
           <div className="grid gap-5 lg:grid-cols-3">{rules.map((rule) => <ShareKept key={rule.country} rule={rule} />)}</div>
-          <p className="pt-8 text-center"><Link href="/salary-calculator" className={buttonClass()}>Calculate your own salary</Link></p>
         </section>
       )}
+
+      <section className="pt-16">
+        <SectionHeading title="Calculate your own salary" />
+        <CountryLinks />
+      </section>
 
       <section className="pt-16">
         <Card className="p-6 text-center sm:p-8">

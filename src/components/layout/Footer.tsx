@@ -3,7 +3,8 @@ import { LiveDateTime } from "./LiveDateTime";
 import { LiveVisitorCount } from "./LiveVisitorCount";
 
 const links = [
-  ["/salary-calculator", "Calculator"], ["/countries", "Countries"], ["/tax-information", "Tax Information"],
+  ["/salary-calculator", "Calculator"], ["/salary-calculator/india", "India Calculator"], ["/salary-calculator/usa", "US Calculator"],
+  ["/salary-calculator/uk", "UK Calculator"], ["/countries", "Countries"], ["/tax-information", "Tax Information"],
   ["/how-it-works", "How It Works"], ["/privacy", "Privacy"], ["/terms", "Terms"],
 ];
 
