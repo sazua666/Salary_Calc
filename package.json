@@ -13,8 +13,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:publish": "tsx prisma/publish-rule.ts",
-    "db:role": "tsx prisma/set-role.ts"
+    "db:publish": "tsx scripts/publish-rule.ts",
+    "db:role": "tsx scripts/set-role.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
