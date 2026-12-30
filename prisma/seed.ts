@@ -1,7 +1,7 @@
 import "dotenv/config";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/server/db";
 import { seedRule } from "../src/lib/server/tax-rules";
-import { seedConfigurations } from "./tax-data";
+import { seedConfigurations } from "../src/tax/data/tax-rules";
 
 async function main() {
   for (const rules of seedConfigurations) {

@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, randomInt } from "node:crypto";
 import { isIP } from "node:net";
-import { db } from "@/lib/db";
+import { db } from "./db";
 import { logFailure, RequestError } from "./errors";
 
 export function clientAddress(headers: Headers) {

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CountryRules } from "@/components/CountryRules";
+import { IncomeChart, TaxShareChart } from "@/components/countries/CountryCharts";
+import { CountryRules } from "@/components/countries/CountryRules";
 import { PageHeader, PageShell, SectionHeading } from "@/components/layout/PageShell";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Flag } from "@/components/ui/flag";
 import { currentRules } from "@/lib/server/current-rules";
-import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { taxShares } from "@/tax/compare-tax";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import type { TaxRuleSet } from "@/tax/engine/types";
 
@@ -21,6 +23,9 @@ const examples = {
   uk: { salaries: [20000, 40000, 80000, 120000, 200000], leftOut: "before any pension contribution" },
 };
 const planned = ["Germany", "France", "Netherlands", "Ireland", "Spain", "Sweden", "Canada", "Australia"];
+
+const ruleBasis = ({ country, taxYear }: TaxRuleSet) =>
+  countries[country].label + " " + taxYear + " (" + profileLabels[countries[country].profiles[0]] + ")";
 
 function ShareKept({ rule }: { rule: TaxRuleSet }) {
   const { label, currency, locale, profiles } = countries[rule.country];
@@ -67,6 +72,14 @@ export default async function CountriesPage() {
         Every country has its own tax system. SalaryCalc applies each government’s published rules to estimate what you keep.
       </PageHeader>
       <CountryRules rules={rules} />
+
+      <section className="pt-16">
+        <SectionHeading title="Income and tax compared" />
+        <div className={rules.length > 0 ? "grid gap-5 lg:grid-cols-2" : "mx-auto max-w-3xl"}>
+          <IncomeChart />
+          {rules.length > 0 && <TaxShareChart data={taxShares(rules)} basis={rules.map(ruleBasis).join(", ")} />}
+        </div>
+      </section>
 
       {rules.length > 0 && (
         <section className="pt-16">

@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
+import { db } from "./db";
 import { profileSchema, taxConfigurationSchema } from "@/tax/engine/schemas";
 import type { Country, TaxConfigurationInput, TaxRuleSet } from "@/tax/engine/types";
 

@@ -5,11 +5,11 @@ import { Card } from "@/components/ui/card";
 import { requirePageUser } from "@/lib/server/access";
 import { listCalculations } from "@/lib/server/calculations";
 import { countries, countrySchema, historyFiltersSchema } from "@/tax/engine/schemas";
-import { HistoryList } from "./HistoryList";
-import { HistoryFilters } from "./HistoryFilters";
+import { HistoryList } from "@/components/history/HistoryList";
+import { HistoryFilters } from "@/components/history/HistoryFilters";
 
 const notices: Record<string, string> = {
-  deleted: "Calculation deleted.",
+  deleted: "Deleted from your history.",
   unavailable: "That calculation is unavailable.",
   "rate-limit": "Too many attempts. Try again shortly.",
   error: "The calculation could not be deleted. Try again.",
@@ -40,8 +40,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <h1 className="text-3xl font-bold tracking-tight">Calculation history</h1>
           <p className="mt-1 text-sm text-text-secondary">{user.email}</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href="/salary-calculator" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">New calculation</Link>
+          <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">Account</Link>
           <form action={logoutAction}><Button variant="outline" type="submit">Sign out</Button></form>
         </div>
       </header>

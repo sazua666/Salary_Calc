@@ -1,4 +1,4 @@
-import type { ProfileSettings, TaxBracket, TaxConfigurationInput } from "../src/tax/engine/types";
+import type { ProfileSettings, TaxBracket, TaxConfigurationInput } from "@/tax/engine/types";
 
 function bands(upperBounds: number[], rates: number[]): TaxBracket[] {
   return rates.map((rate, index) => ({

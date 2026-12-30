@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/server/db";
 import { logFailure, privateJson } from "@/lib/server/errors";
 
 export async function GET() {

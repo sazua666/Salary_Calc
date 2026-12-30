@@ -16,6 +16,7 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - Share a result as a link. The amounts sit after the `#`, which browsers never send to a server.
 - See an itemized breakdown and the source and version of the rules used.
 - Create an account to save calculations with notes, filter history, compare estimates, and delete entries.
+- Reset a password by email, download all account data, or delete the account.
 - Manage versioned tax configurations through the admin API.
 
 The seeded data covers India and the UK for 2025–26 and 2026–27, and the US for 2025 to 2027. The calculator opens on the newest tax year already in effect. Results are estimates for planning and education. Actual payroll may differ because personal circumstances and some deductions are outside the current model.
@@ -24,11 +25,11 @@ The seeded data covers India and the UK for 2025–26 and 2026–27, and the US 
 
 ### Calculator
 
-![SalaryCalc home page showing the India calculator and take-home breakdown](image2.png)
+![SalaryCalc home page showing the India calculator and take-home breakdown](docs/images/calculator.png)
 
 ### Calculation history
 
-![Calculation history with example estimates for the UK, US, and India](image1.png)
+![Calculation history with example estimates for the UK, US, and India](docs/images/history.png)
 
 The history screenshot uses a sample account and example salary amounts.
 
@@ -57,7 +58,7 @@ flowchart TB
     User[User in browser] --> UI[Next.js and React interface]
     UI --> Engine[Shared TypeScript tax engine]
     UI --> Server[Next.js server actions and API routes]
-    Server --> Auth[Auth.js credentials and sessions]
+    Server --> Auth[Supabase Auth accounts and sessions]
     Server --> Engine
     Server --> Prisma[Prisma]
     Prisma --> DB[(PostgreSQL)]
@@ -65,7 +66,19 @@ flowchart TB
     DB --> History[Users and saved calculations]
 ```
 
-The app uses **Next.js App Router**, **React**, **TypeScript**, **Tailwind CSS**, **Prisma**, **PostgreSQL**, **Auth.js**, and **Zod**. Tax configurations are versioned so a saved estimate retains the rule version and result used when it was created.
+The app uses **Next.js App Router**, **React**, **TypeScript**, **Tailwind CSS**, **Prisma**, **PostgreSQL**, **Supabase Auth**, and **Zod**. Tax configurations are versioned so a saved estimate retains the rule version and result used when it was created.
+
+## Project structure
+
+| Folder | What it holds |
+|---|---|
+| <code>src/app</code> | Pages, API routes and server actions |
+| <code>src/components</code> | Interface parts, grouped by feature |
+| <code>src/tax/engine</code> | The salary calculation and its input rules |
+| <code>src/tax/data</code> | Tax figures for each year, with their official sources |
+| <code>src/lib/server</code> | Database, accounts, rate limits and other server-only code |
+| <code>prisma</code> | Database schema, migrations and first-time data |
+| <code>scripts</code> | Commands for publishing tax rules and setting admin access |
 
 ## Run locally
 
@@ -122,11 +135,25 @@ Open <code>.env</code> and set the following values:
 ```env
 DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/salarycalc"
 AUTH_SECRET="paste-the-generated-secret-here"
-AUTH_URL="http://localhost:3000"
-AUTH_TRUST_HOST="true"
+SUPABASE_URL="https://YOUR_PROJECT.supabase.co"
+SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
+SUPABASE_SECRET_KEY="sb_secret_..."
 ```
 
-Use your PostgreSQL username, password, port, and database name in <code>DATABASE_URL</code>. If you used the Docker command above, replace <code>YOUR_PASSWORD</code> with <code>postgres</code>. Percent-encode special characters in the username or password when needed. Keep <code>.env</code> private and keep <code>AUTH_URL</code> consistent with the address you open in your browser.
+Use your PostgreSQL username, password, port, and database name in <code>DATABASE_URL</code>. If you used the Docker command above, replace <code>YOUR_PASSWORD</code> with <code>postgres</code>. Percent-encode special characters in the username or password when needed. Keep <code>.env</code> private.
+
+Accounts use [Supabase Auth](https://supabase.com/docs/guides/auth). The calculator works without the three Supabase values, but signing in does not. In the Supabase dashboard:
+
+1. Under **Authentication → URL Configuration**, set the Site URL to the address of the app.
+2. Under **Authentication → Sign In / Providers → Email**, keep **Confirm email** on and set the minimum password length to 12.
+3. Under **Authentication → Emails → Templates**, point the links at the app. The page they open asks for a click, so mail scanners cannot use up a link.
+
+| Template | Link address |
+|---|---|
+| Confirm signup | <code>{{ .SiteURL }}/auth/confirm?type=email&token_hash={{ .TokenHash }}</code> |
+| Reset password | <code>{{ .SiteURL }}/auth/confirm?type=recovery&token_hash={{ .TokenHash }}</code> |
+
+Turn off link tracking at your email provider, because it rewrites these links.
 
 ### 4. Create tables and add tax rules
 
@@ -140,7 +167,7 @@ npm run db:seed
 
 The migration creates the database tables. The seed loads the initial country and tax-year rules and can be run again without overwriting existing versions.
 
-To replace the rules for a year that already exists, edit <code>prisma/tax-data.ts</code> and publish a new version. Saved calculations keep the version they used.
+To replace the rules for a year that already exists, edit <code>src/tax/data/tax-rules.ts</code> and publish a new version. Saved calculations keep the version they used.
 
 ```bash
 npm run db:publish -- india 2026-27        # shows what would change

@@ -1,5 +1,5 @@
 import "server-only";
-import { AuthError } from "next-auth";
+import { isAuthError } from "@supabase/supabase-js";
 import { Prisma } from "@/generated/prisma/client";
 import { ZodError } from "zod";
 
@@ -14,8 +14,9 @@ export function logFailure(event: string, error: unknown) {
   console.error(JSON.stringify({
     level: "error",
     event,
-    error: error instanceof AuthError ? error.type : error instanceof Error ? error.name : "UnknownError",
+    error: error instanceof Error ? error.name : "UnknownError",
     ...(error instanceof Prisma.PrismaClientKnownRequestError ? { code: error.code } : {}),
+    ...(isAuthError(error) ? { code: error.code, status: error.status } : {}),
   }));
 }
 
@@ -43,8 +44,8 @@ export function apiError(error: unknown, event: string) {
 
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const expectedOrigin = new URL(process.env.AUTH_URL || request.url).origin;
-  if ((origin && origin !== expectedOrigin) || request.headers.get("sec-fetch-site") === "cross-site") {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if ((origin && URL.parse(origin)?.host !== host) || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new RequestError(403, "Cross-origin requests are forbidden.");
   }
 }

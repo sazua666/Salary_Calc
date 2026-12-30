@@ -1,16 +1,16 @@
 import "dotenv/config";
 import { isDeepStrictEqual } from "node:util";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/server/db";
 import { findActiveRule, publishRule, RuleConflict } from "../src/lib/server/tax-rules";
 import { countrySchema, taxConfigurationSchema, taxYearSchema } from "../src/tax/engine/schemas";
-import { seedConfigurations } from "./tax-data";
+import { seedConfigurations } from "../src/tax/data/tax-rules";
 
 // Usage: npm run db:publish -- india 2026-27 [--yes]
 async function main() {
   const country = countrySchema.parse(process.argv[2]);
   const taxYear = taxYearSchema.parse(process.argv[3]);
   const seed = seedConfigurations.find((item) => item.country === country && item.taxYear === taxYear);
-  if (!seed) throw new RuleConflict("No rules for " + country + " " + taxYear + " in prisma/tax-data.ts.");
+  if (!seed) throw new RuleConflict("No rules for " + country + " " + taxYear + " in src/tax/data/tax-rules.ts.");
   const next = taxConfigurationSchema.parse(seed);
   const active = await findActiveRule(country, taxYear);
   if (active) {

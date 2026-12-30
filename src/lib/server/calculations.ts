@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
-import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { db } from "./db";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { calculationInputSchema, calculationResultSchema, historyFiltersSchema, profileSchema, saveCalculationSchema } from "@/tax/engine/schemas";
 import type { SaveCalculationInput } from "@/tax/engine/types";
 import type { z } from "zod";
@@ -86,6 +86,16 @@ export async function listCalculations(userId: string, { country, taxYear, profi
     skip: (page - 1) * pageSize, take: pageSize + 1,
   });
   return { items: rows.slice(0, pageSize).map(serializeSummary), page, hasNext: rows.length > pageSize };
+}
+
+export async function exportCalculations(userId: string) {
+  const rows = await db.salaryCalculation.findMany({
+    where: { userId }, include: { rule: { select: { version: true, sourceName: true, sourceUrl: true } } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  // The stored inputs and results go out exactly as saved, whatever format they were saved in.
+  return rows.map(({ rule, country, taxYear, profile, input, result, notes, createdAt }) =>
+    ({ savedAt: createdAt.toISOString(), country, taxYear, profile, taxRules: rule, input, result, notes }));
 }
 
 export async function getCalculation(userId: string, id: string) {

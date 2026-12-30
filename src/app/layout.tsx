@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"],
 
 export const metadata: Metadata = {
   title: "Salary Calculator — Calculate Your Take-Home Pay & CTC",
-  description: "Calculate your take-home salary, taxes, deductions and CTC across India, USA and Europe.",
+  description: "Calculate your take-home salary, taxes, deductions and CTC for India, the US and the UK.",
 };
 
 export default function RootLayout({

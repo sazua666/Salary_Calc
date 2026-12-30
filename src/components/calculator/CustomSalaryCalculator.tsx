@@ -3,7 +3,7 @@
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Calculator, ExternalLink } from "lucide-react";
 import { decodeCalculation, SHARE_PREFIX } from "@/lib/share-link";
-import { calculateSalary } from "@/tax/engine/calculateSalary";
+import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { countries, MAX_AMOUNT, profileLabels, rentCities, rentCitySchema } from "@/tax/engine/schemas";
 import type { Country, TaxProfile, TaxRuleSet } from "@/tax/engine/types";
 import { Button } from "@/components/ui/button";
@@ -126,7 +126,8 @@ function CalculatorForm({ initial, rules, today, signedIn, quick }: Props & { in
                 <MoneyField label="Annual taxable bonus" value={form.bonus} onChange={(value) => update({ bonus: value })} symbol={symbol}
                   error={fieldError("bonus", MAX_AMOUNT - basePay)} />
                 <MoneyField label="Other annual payroll deductions" value={form.deductions} onChange={(deductions) => update({ deductions })} symbol={symbol}
-                  error={fieldError("additionalDeductions", basePay + bonus)} />
+                  error={fieldError("additionalDeductions", basePay + bonus)
+                    ?? (result && result.netAnnual < 0 ? "Deductions are larger than your pay after tax." : undefined)} />
                 <SelectField label="Display take-home by" value={schedule} onChange={(value) => setSchedule(value as "monthly" | "biweekly")}>
                   <option value="monthly">Month</option>
                   <option value="biweekly">Two weeks</option>
@@ -155,8 +156,8 @@ function CalculatorForm({ initial, rules, today, signedIn, quick }: Props & { in
               </div>
               {isCtc && (
                 <p className="mt-3 text-sm text-text-secondary">
-                  PF-eligible wages set the employer share included in your package. Gratuity and non-cash parts, such as employer-paid
-                  insurance, are left out of pay and tax. Taxable perks, such as a company car, are not modelled.
+                  PF-eligible wages, usually basic pay plus DA, set the employer share included in your package. Gratuity and non-cash
+                  parts, such as employer-paid insurance, are left out of pay and tax. Taxable perks, such as a company car, are not modelled.
                 </p>
               )}
             </OptionalSection>

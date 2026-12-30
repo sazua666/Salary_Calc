@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteSelectedCalculationsAction } from "@/app/actions/calculations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useTimeZone } from "@/hooks/useTimeZone";
 import { moneyFor, savedDate } from "@/lib/format-calculation";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import type { Country, TaxProfile } from "@/tax/engine/types";
@@ -24,22 +25,23 @@ type HistoryItem = {
 export function HistoryList({ items }: { items: HistoryItem[] }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const router = useRouter();
+  const timeZone = useTimeZone();
 
   function deleteSelected() {
     if (!window.confirm("Delete " + selected.length + " selected calculation(s) from your history?")) return;
     startTransition(async () => {
       try {
         const response = await deleteSelectedCalculationsAction(selected);
-        if (response.error) setMessage(response.error);
+        if (response.error) setError(response.error);
         else {
-          setSelected([]);
-          setMessage("Deleted " + response.count + " calculation(s).");
-          router.refresh();
+          const params = new URLSearchParams(window.location.search);
+          params.set("notice", "deleted");
+          router.replace("/dashboard?" + params, { scroll: false });
         }
       } catch {
-        setMessage("Unable to delete. Check your connection and try again.");
+        setError("Unable to delete. Check your connection and try again.");
       }
     });
   }
@@ -54,7 +56,7 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
           <Button type="submit" disabled={pending || selected.length !== 2}>Compare selected</Button>
         </div>
       </div>
-      {message && <p role="status" className="text-sm text-text-secondary">{message}</p>}
+      {error && <p role="alert" className="text-sm text-critical">{error}</p>}
       <ul className="space-y-3">
         {items.map((item) => {
           const checked = selected.includes(item.id);
@@ -64,13 +66,13 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                 <div className="flex min-w-0 items-start gap-4">
                   <input className="checkbox" type="checkbox" name="id" value={item.id}
                     checked={checked} disabled={pending}
-                    aria-label={"Select " + countries[item.country].label + " " + moneyFor(item.country, item.inputAmount) + " " + savedDate(item.createdAt)}
+                    aria-label={"Select " + countries[item.country].label + " " + moneyFor(item.country, item.inputAmount) + " " + savedDate(item.createdAt, timeZone)}
                     onChange={() => setSelected((current) => checked ? current.filter((id) => id !== item.id) : [...current, item.id])} />
                   <div className="min-w-0">
                     <p className="font-semibold">
                       {countries[item.country].label} · {item.taxYear}
                     </p>
-                    <p className="text-sm text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt)}</p>
+                    <p className="text-sm text-text-secondary">{profileLabels[item.profile]} · {savedDate(item.createdAt, timeZone)}</p>
                     {item.notes && <p className="mt-1 truncate text-sm text-text-secondary">{item.notes}</p>}
                   </div>
                 </div>

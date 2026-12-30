@@ -28,6 +28,10 @@
   --warning: #9A4A06;
   --critical: #B42318;
 
+  --chart-india: #0A9B78;
+  --chart-usa: #2F6FDE;
+  --chart-uk: #C2570C;
+
   --text-primary: #0B1524;
   --text-secondary: #3B4A5F;
   --text-muted: #536277;
@@ -58,6 +62,10 @@
 
   --warning: #FFB020;
   --critical: #FF8A8A;
+
+  --chart-india: #14B88C;
+  --chart-usa: #5B8DEF;
+  --chart-uk: #E0812B;
 
   --text-primary: #F5F9FF;
   --text-secondary: #B9C5D6;

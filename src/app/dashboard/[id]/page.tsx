@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { savedDate } from "@/lib/format-calculation";
 import { requirePageUser } from "@/lib/server/access";
 import { getCalculation } from "@/lib/server/calculations";
 import { countries, profileLabels, recordIdSchema } from "@/tax/engine/schemas";
-import { DeleteForm } from "./DeleteForm";
-import { SavedCalculationDetails } from "../SavedCalculationDetails";
+import { DeleteForm } from "@/components/history/DeleteForm";
+import { SavedCalculationDetails } from "@/components/history/SavedCalculationDetails";
+import { SavedDate } from "@/components/history/SavedDate";
 
 export default async function CalculationDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageUser("/dashboard");
@@ -21,7 +21,7 @@ export default async function CalculationDetail({ params }: { params: Promise<{ 
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">{countries[country].label} · {item.taxYear}</h1>
-          <p className="mt-1 text-text-secondary">{profileLabels[item.profile]} · Saved {savedDate(item.createdAt)}</p>
+          <p className="mt-1 text-text-secondary">{profileLabels[item.profile]} · Saved <SavedDate iso={item.createdAt} /></p>
         </div>
         <DeleteForm id={item.id} />
       </header>

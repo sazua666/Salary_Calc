@@ -13,5 +13,5 @@ function createClient() {
   });
 }
 
-export const db = globalForPrisma.salaryPrisma ?? createClient();
-if (process.env.NODE_ENV !== "production") globalForPrisma.salaryPrisma = db;
+// Shared because Next.js can load this module more than once, and each client opens its own connections.
+export const db = (globalForPrisma.salaryPrisma ??= createClient());

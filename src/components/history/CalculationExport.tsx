@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { savedDate } from "@/lib/format-calculation";
 import { countries, profileLabels } from "@/tax/engine/schemas";
 import { SavedCalculationDetails, type SavedCalculation } from "./SavedCalculationDetails";
+import { SavedDate } from "./SavedDate";
 
 type ExportFormat = "pdf" | "jpeg";
 
@@ -75,7 +75,7 @@ export function CalculationExport({ id, disabled }: { id: string; disabled: bool
               <header>
                 <p className="text-sm font-bold text-primary">SalaryCalc</p>
                 <h2 className="mt-1 text-xl font-bold">{countries[item.country].label} · {item.taxYear}</h2>
-                <p className="mt-1 text-sm text-text-secondary">{profileLabels[item.profile]} · Saved {savedDate(item.createdAt)}</p>
+                <p className="mt-1 text-sm text-text-secondary">{profileLabels[item.profile]} · Saved <SavedDate iso={item.createdAt} /></p>
               </header>
               <SavedCalculationDetails item={item} exportLayout />
             </>

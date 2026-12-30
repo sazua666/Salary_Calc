@@ -19,8 +19,6 @@ export function useLiveVisitorCount() {
       path: "/api/socketio",
       query: { sessionId },
       transports: ["websocket"],
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000,
     });
 
     socket.on("connect", () => {

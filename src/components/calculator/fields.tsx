@@ -37,7 +37,7 @@ export function MoneyField({ label, symbol, value, onChange, error, children }: 
 export function OptionalSection({ title, startOpen, force, children }: { title: string; startOpen: boolean; force: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(startOpen);
   return (
-    <details open={open || force} onToggle={(event) => setOpen(event.currentTarget.open)} className="border-t border-border-subtle first-of-type:mt-6">
+    <details open={open || force} onToggle={(event) => setOpen(event.currentTarget.open)} className="border-t border-border-subtle first-of-type:mt-6 open:pb-4">
       <summary className="py-3 font-medium text-text-secondary">{title}</summary>
       {children}
     </details>
