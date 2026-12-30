@@ -5,18 +5,18 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 const subscribe = () => () => {};
-const shape = "size-11 rounded-full border border-[var(--glass-border)] bg-elevated/50";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  if (!mounted) return <div className={shape} />;
+  if (!mounted) return <div className="size-11" />;
 
-  const isDark = resolvedTheme === "dark";
-  const Icon = isDark ? Moon : Sun;
+  // The icon shows the theme you switch to, as the label says.
+  const next = resolvedTheme === "dark" ? "light" : "dark";
+  const Icon = next === "light" ? Sun : Moon;
   return (
-    <button type="button" onClick={() => setTheme(isDark ? "light" : "dark")} aria-label={"Switch to " + (isDark ? "light" : "dark") + " theme"}
-      className={shape + " flex items-center justify-center transition-colors hover:bg-elevated"}>
+    <button type="button" onClick={() => setTheme(next)} aria-label={"Switch to " + next + " theme"}
+      className="flex size-11 items-center justify-center rounded-md transition-colors hover:bg-elevated">
       <Icon size={20} aria-hidden="true" />
     </button>
   );
