@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { isDeepStrictEqual } from "node:util";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/server/db";
 import { findActiveRule, publishRule, RuleConflict } from "../src/lib/server/tax-rules";
 import { countrySchema, taxConfigurationSchema, taxYearSchema } from "../src/tax/engine/schemas";
 import { seedConfigurations } from "../src/tax/data/tax-rules";

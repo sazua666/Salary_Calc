@@ -2,7 +2,7 @@ import "server-only";
 import { isAuthSessionMissingError, type User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { db } from "./db";
 import { RequestError } from "./errors";
 import { isRefused, sessionCookie, visitorSession } from "./supabase";
 

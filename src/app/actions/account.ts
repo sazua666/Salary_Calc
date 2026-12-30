@@ -3,7 +3,7 @@
 import { isAuthApiError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { db } from "@/lib/server/db";
 import { loginDestination } from "@/lib/login-destination";
 import { requireUser } from "@/lib/server/access";
 import { emailSchema, linkTokenSchema, loginSchema, newPasswordSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";

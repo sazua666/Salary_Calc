@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/server/db";
 
 async function main() {
   const email = z.string().trim().toLowerCase().max(254).pipe(z.email()).parse(process.argv[2]);
