@@ -24,5 +24,5 @@ export async function proxy(request: NextRequest) {
 
 // Only the paths that check who is signed in.
 export const config = {
-  matcher: ["/", "/salary-calculator", "/login", "/account", "/dashboard/:path*", "/api/account/:path*", "/api/calculations/:path*", "/api/admin/:path*"],
+  matcher: ["/", "/salary-calculator/:path*", "/login", "/account", "/dashboard/:path*", "/api/account/:path*", "/api/calculations/:path*", "/api/admin/:path*"],
 };

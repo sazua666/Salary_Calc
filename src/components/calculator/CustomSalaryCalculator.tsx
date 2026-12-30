@@ -13,7 +13,7 @@ import { MoneyField, OptionalSection, SelectField } from "./fields";
 import { formFromInput, initialForm, parseForm, presets, type FormState } from "./form-state";
 import { ResultPanel } from "./ResultPanel";
 
-type Props = { rules: TaxRuleSet[]; today: string; signedIn: boolean; quick: boolean };
+type Props = { rules: TaxRuleSet[]; today: string; signedIn: boolean; quick: boolean; country?: Country };
 
 function onHashChange(notify: () => void) {
   window.addEventListener("hashchange", notify);
@@ -21,7 +21,7 @@ function onHashChange(notify: () => void) {
 }
 const sharedHash = () => window.location.hash.startsWith(SHARE_PREFIX) ? window.location.hash : "";
 
-export function CustomSalaryCalculator({ rules, today, signedIn, quick }: Props) {
+export function CustomSalaryCalculator({ rules, today, signedIn, quick, country }: Props) {
   const hash = useSyncExternalStore(onHashChange, sharedHash, () => "");
   const shared = quick ? "" : hash;
   const start = useMemo(() => {
@@ -38,7 +38,7 @@ export function CustomSalaryCalculator({ rules, today, signedIn, quick }: Props)
         </p>
       )}
       {/* A new link starts a fresh form. */}
-      <CalculatorForm key={shared} initial={start ?? initialForm(rules, rules[0].country, today)} rules={rules} today={today} signedIn={signedIn} quick={quick} />
+      <CalculatorForm key={shared} initial={start ?? initialForm(rules, country ?? rules[0].country, today)} rules={rules} today={today} signedIn={signedIn} quick={quick} />
     </>
   );
 }
