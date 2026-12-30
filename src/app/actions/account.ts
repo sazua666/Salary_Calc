@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { db, isDuplicate } from "@/lib/server/db";
 import { loginDestination } from "@/lib/login-destination";
 import { cleanUsername, usernameHint } from "@/lib/username";
-import { requireUser } from "@/lib/server/access";
+import { ensureAccount, requireUser } from "@/lib/server/access";
 import { emailSchema, linkTokenSchema, loginSchema, newPasswordSchema, passwordHint, registrationSchema } from "@/lib/server/credentials";
 import { publicError, RequestError } from "@/lib/server/errors";
 import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
@@ -36,13 +36,14 @@ export async function loginAction(_state: AccountFormState, form: FormData): Pro
   try {
     await limitAddress("login-address", 30, 120, 900);
     await enforceRateLimit("login-account", parsed.data.email, 8, 900);
-    const { error } = await (await visitorSession()).auth.signInWithPassword(parsed.data);
+    const { data, error } = await (await visitorSession()).auth.signInWithPassword(parsed.data);
     // Supabase reports this only after the password matched.
     if (error?.code === "email_not_confirmed") {
       return { error: "Confirm your email first, using the link we sent you. To get a new link, create the account again with the same email." };
     }
     if (error && isRefused(error)) return rejected;
     if (error) throw error;
+    await ensureAccount(data.user);
   } catch (error) {
     if (error instanceof RequestError && error.status === 429) return rejected;
     return failure(error, "account.sign_in");
@@ -145,16 +146,19 @@ export async function changeUsernameAction(_state: AccountFormState, form: FormD
 export async function deleteAccountAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
   try {
     const user = await requireUser();
-    if (!user.authId) throw new RequestError(401, "Sign in to continue.");
+    const { authId } = user;
+    if (!authId) throw new RequestError(401, "Sign in to continue.");
     await enforceRateLimit("account-delete", user.id, 5, 900);
     const password = loginSchema.shape.password.safeParse(form.get("password"));
     const check = password.success ? await oneOffClient().auth.signInWithPassword({ email: user.email, password: password.data }) : null;
     if (check?.error && !isRefused(check.error)) throw check.error;
-    if (check?.data.user?.id !== user.authId) return { error: "That password is not correct. Your account was not deleted." };
-    // Saved calculations go with the account. If the second step fails, the visitor can still sign in and try again.
-    await db.user.deleteMany({ where: { id: user.id } });
-    const { error } = await adminClient().auth.admin.deleteUser(user.authId);
-    if (error) throw error;
+    if (check?.data.user?.id !== authId) return { error: "That password is not correct. Your account was not deleted." };
+    // Saved calculations go with the account. If Supabase fails, nothing is deleted and the visitor can try again.
+    await db.$transaction(async (tx) => {
+      await tx.user.deleteMany({ where: { id: user.id } });
+      const { error } = await adminClient().auth.admin.deleteUser(authId);
+      if (error) throw error;
+    }, { timeout: 15000 });
     await (await visitorSession()).auth.signOut({ scope: "local" });
   } catch (error) {
     return failure(error, "account.delete");
