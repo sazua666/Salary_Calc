@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo, Hepta_Slab } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin", "latin-ext"] });
+const heptaSlab = Hepta_Slab({ variable: "--font-hepta", subsets: ["latin", "latin-ext"] });
 
 // "./" becomes the address of the page being shown. Titles and descriptions are copied into the social tags.
 export const metadata: Metadata = {
@@ -22,9 +23,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={archivo.variable + " " + heptaSlab.variable} suppressHydrationWarning>
       <body className="antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
         </ThemeProvider>
       </body>

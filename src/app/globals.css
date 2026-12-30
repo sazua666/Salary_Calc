@@ -12,94 +12,88 @@
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--field-border);
 
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-hepta);
+
+  /* The width of the page content, and where the calculator splits into two columns. */
+  --container-page: 76rem;
+  --breakpoint-split: 60rem;
 }
 
+/* Ink is what you keep, red is what tax takes, blue is what goes to PF, Social Security, Medicare and NI. */
 :root {
-  --background: #EFF6F8;
-  --elevated: #E3EDF1;
+  --background: #FFFFFF;
+  --panel: #FFFFFF;
+  --elevated: #F3F5F7;
 
-  --primary: #04704F;
-  --primary-strong: #035C41;
+  --primary: #14171F;
   --on-primary: #FFFFFF;
-  --secondary: #0B6A80;
+  --secondary: #24589A;
 
-  --warning: #9A4A06;
-  --critical: #B42318;
+  --warning: #8A5200;
+  --critical: #B3261E;
+
+  --pay-tax: #C2321D;
+  --pay-levy: #DB7864;
+  --pay-social: #2C66AE;
+  --pay-other: #858D99;
 
   --chart-india: #0A9B78;
   --chart-usa: #2F6FDE;
   --chart-uk: #C2570C;
 
-  --text-primary: #0B1524;
-  --text-secondary: #3B4A5F;
-  --text-muted: #536277;
+  --text-primary: #14171F;
+  --text-secondary: #4A515E;
+  --text-muted: #626A78;
 
-  --border-subtle: rgba(30, 60, 90, 0.16);
-  --field-border: #75879C;
-  --field: linear-gradient(180deg, #FFFFFF, #F4F9FA);
-  --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.82));
-  --glass-border: rgba(30, 80, 100, 0.2);
-  --glass-shadow: inset 0 1px 0 #FFFFFF, 0 24px 48px -32px rgba(12, 50, 70, 0.35);
-  --tint: linear-gradient(100deg, rgba(4, 112, 79, 0.13), rgba(11, 106, 128, 0.05));
-  --tint-border: rgba(4, 112, 79, 0.42);
-  --glow: rgba(20, 184, 166, 0.2);
-  --page-glow: radial-gradient(48rem 40rem at -8% 62%, rgba(20, 184, 166, 0.2), transparent 70%),
-    radial-gradient(44rem 40rem at 108% 38%, rgba(56, 130, 220, 0.15), transparent 70%);
+  --border-subtle: #DCE0E5;
+  --field-border: #858D99;
   --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1524' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314171F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .dark {
-  --background: #050B16;
-  --elevated: #18243A;
+  --background: #17191D;
+  --panel: #1F2227;
+  --elevated: #2A2E34;
 
-  --primary: #14DDA8;
-  --primary-strong: #0AC795;
-  --on-primary: #03231A;
-  --secondary: #35E3CB;
+  --primary: #F3F2EE;
+  --on-primary: #17191D;
+  --secondary: #93BDF0;
 
-  --warning: #FFB020;
-  --critical: #FF8A8A;
+  --warning: #F0B65A;
+  --critical: #FF9A8B;
+
+  --pay-tax: #EE6A54;
+  --pay-levy: #AA5042;
+  --pay-social: #5C95DB;
+  --pay-other: #7B838F;
 
   --chart-india: #14B88C;
   --chart-usa: #5B8DEF;
   --chart-uk: #E0812B;
 
-  --text-primary: #F5F9FF;
-  --text-secondary: #B9C5D6;
-  --text-muted: #97A6BA;
+  --text-primary: #F3F2EE;
+  --text-secondary: #B8BDC6;
+  --text-muted: #9BA2AD;
 
-  --border-subtle: rgba(148, 180, 210, 0.18);
-  --field-border: #66799A;
-  --field: linear-gradient(180deg, rgba(56, 74, 104, 0.6), rgba(38, 52, 78, 0.6));
-  --glass: linear-gradient(150deg, rgba(44, 60, 88, 0.62), rgba(13, 21, 37, 0.8) 38%, rgba(17, 27, 46, 0.76) 70%, rgba(40, 56, 86, 0.6));
-  --glass-border: rgba(150, 180, 215, 0.3);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 30px 60px -36px #000000;
-  --tint: linear-gradient(100deg, rgba(20, 221, 168, 0.3), rgba(53, 227, 203, 0.1));
-  --tint-border: rgba(53, 227, 203, 0.42);
-  --glow: rgba(53, 227, 203, 0.34);
-  --page-glow: radial-gradient(46rem 42rem at -10% 62%, rgba(20, 150, 140, 0.42), transparent 70%),
-    radial-gradient(42rem 44rem at 110% 42%, rgba(30, 90, 170, 0.36), transparent 70%);
-  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303231A' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F9FF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --border-subtle: #363B43;
+  --field-border: #7B838F;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317191D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F3F2EE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @layer base {
   body {
     background-color: var(--background);
     color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* A fixed layer keeps the glow in place while the page scrolls. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: var(--page-glow);
-    pointer-events: none;
+  h1 {
+    font-family: var(--font-display);
   }
 
   :focus-visible {
@@ -118,52 +112,48 @@
 }
 
 @layer components {
-  .glass-card {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    border-radius: 1.5rem;
-    box-shadow: var(--glass-shadow);
-  }
-
-  .glow-card {
-    background: radial-gradient(26rem 22rem at 100% 100%, var(--glow), transparent 72%), var(--glass);
-  }
-
-  /* Small panel inside a card. */
-  .inset-panel {
-    background: color-mix(in srgb, var(--elevated) 55%, transparent);
+  .panel {
+    background: var(--panel);
     border: 1px solid var(--border-subtle);
-    border-radius: 0.875rem;
+    border-radius: 0.5rem;
   }
 
-  .tint-panel {
-    background: var(--tint);
-    border: 1px solid var(--tint-border);
-    border-radius: 0.875rem;
-    color: var(--secondary);
+  .note {
+    background: var(--elevated);
+    border-radius: 0.375rem;
   }
 
-  .icon-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  /* Open and close marker for every expandable section. */
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    content: "";
+    display: inline-block;
     flex-shrink: 0;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 9999px;
-    background: var(--tint);
-    border: 1px solid var(--tint-border);
-    color: var(--secondary);
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+    vertical-align: -0.15em;
+    background: var(--chevron) center / contain no-repeat;
+    transform: rotate(-90deg);
+    transition: transform 150ms;
+  }
+
+  details[open] > summary::before {
+    transform: none;
   }
 
   .label {
     display: block;
-    margin-bottom: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .field {
@@ -172,9 +162,9 @@
     padding: 0.5rem 0.875rem;
     font-size: 1rem;
     color: var(--text-primary);
-    background: var(--field);
+    background-color: var(--background);
     border: 1px solid var(--field-border);
-    border-radius: 0.75rem;
+    border-radius: 0.375rem;
   }
 
   .field::placeholder {
@@ -185,10 +175,14 @@
     border-color: var(--critical);
   }
 
+  /* One arrow only: this image, or the browser's own marker where the page draws the menu, never both. */
   select.field {
     appearance: none;
-    padding-right: 2.5rem;
-    background: var(--chevron) right 0.875rem center / 1rem no-repeat, var(--field);
+    overflow: hidden;
+    padding-right: 2.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--background) var(--chevron) right 0.75rem center / 1rem no-repeat;
   }
 
   /* The page draws the menu where supported, so it stays attached to its field at any zoom. */
@@ -200,35 +194,40 @@
     select.field {
       display: flex;
       align-items: center;
+      padding-right: 0.75rem;
+      background-image: none;
     }
 
     select.field::picker-icon {
-      display: none;
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      background: var(--chevron) center / contain no-repeat;
     }
 
     select.field::picker(select) {
-      margin-block: 0.375rem;
-      padding: 0.375rem;
+      margin-block: 0.25rem;
+      padding: 0.25rem;
       color: var(--text-primary);
-      background: var(--elevated);
+      background: var(--panel);
       border: 1px solid var(--field-border);
-      border-radius: 0.75rem;
-      box-shadow: 0 1rem 2.5rem -0.75rem rgba(0, 0, 0, 0.6);
+      border-radius: 0.375rem;
+      box-shadow: 0 0.75rem 1.5rem -0.75rem rgba(0, 0, 0, 0.4);
     }
 
     select.field option {
       min-height: 2.75rem;
-      padding-inline: 0.75rem;
-      border-radius: 0.5rem;
+      padding-inline: 0.625rem;
+      background: none;
+      border-radius: 0.25rem;
     }
 
     select.field option:hover, select.field option:focus-visible {
-      background: color-mix(in srgb, var(--primary) 18%, var(--elevated));
+      background: var(--elevated);
     }
 
     select.field option:checked {
-      color: var(--on-primary);
-      background: var(--primary);
+      font-weight: 600;
     }
   }
 
@@ -237,9 +236,9 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
-    background: var(--field);
+    background: var(--background);
     border: 1px solid var(--field-border);
-    border-radius: 0.375rem;
+    border-radius: 0.25rem;
   }
 
   .checkbox:checked {
@@ -253,7 +252,7 @@
     display: block;
     width: 100%;
     height: 1.75rem;
-    background: linear-gradient(90deg, var(--primary) var(--fill), var(--field-border) var(--fill)) center / 100% 0.375rem no-repeat;
+    background: linear-gradient(90deg, var(--primary) var(--fill), var(--field-border) var(--fill)) center / 100% 0.25rem no-repeat;
     border-radius: 9999px;
   }
 
@@ -273,46 +272,11 @@
     border-radius: 9999px;
     background: var(--primary);
   }
-
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--secondary);
-  }
-
-  .eyebrow::before, .eyebrow::after {
-    content: "";
-    flex: 0 1 3.5rem;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--field-border));
-  }
-
-  .eyebrow::after {
-    transform: scaleX(-1);
-  }
-
-  .accent-text {
-    display: inline-block;
-    background: linear-gradient(100deg, var(--primary), var(--secondary));
-    background-clip: text;
-    color: transparent;
-  }
 }
 
 @media (forced-colors: active) {
   .checkbox, .slider {
     appearance: auto;
-  }
-
-  .accent-text {
-    color: CanvasText;
   }
 }
 
