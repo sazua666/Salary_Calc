@@ -71,7 +71,7 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
   if (gratuity > 0) line("gratuity", "Gratuity included in CTC", gratuity, false);
   if (otherNonCash > 0) line("non-cash", "Other non-cash CTC parts", otherNonCash, false);
   if (hraExempt > 0) line("hra", "HRA exempt from tax", hraExempt, false);
-  if (deduction80C > 0) line("80c", input.pf ? "80C deduction, including employee PF" : "80C deduction", deduction80C, false);
+  if (deduction80C > 0) line("80c", employeeContributions > 0 ? "80C deduction, including employee PF" : "80C deduction", deduction80C, false);
   if (payroll.kind === "india") {
     line("tax", "Income tax after rebate", incomeAfterRebate);
     if (taxWithSurcharge > incomeAfterRebate) line("surcharge", "Surcharge", taxWithSurcharge - incomeAfterRebate);

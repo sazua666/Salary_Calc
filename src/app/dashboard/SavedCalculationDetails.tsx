@@ -19,11 +19,11 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
             <Row label="Other payroll deductions" value={money(input.additionalDeductions)} />
             {input.pf && <Row label={input.pf.capped ? "PF wages (cap applied in estimate)" : "PF wages"} value={money(input.pf.annualWages)} />}
             {!!input.ctcParts?.gratuity && <Row label="Gratuity in CTC" value={money(input.ctcParts.gratuity)} />}
+            {!!input.ctcParts?.otherNonCash && <Row label="Other non-cash CTC parts" value={money(input.ctcParts.otherNonCash)} />}
             {!!input.oldRegime?.section80C && <Row label="80C payments besides PF" value={money(input.oldRegime.section80C)} />}
             {!!input.oldRegime?.hraReceived && <Row label="HRA received" value={money(input.oldRegime.hraReceived)} />}
             {!!input.oldRegime?.basicPay && <Row label="Basic pay and DA" value={money(input.oldRegime.basicPay)} />}
             {!!input.oldRegime?.rentPaid && <Row label={"Rent paid, " + rentCities[input.oldRegime.rentCity]} value={money(input.oldRegime.rentPaid)} />}
-            {!!input.ctcParts?.otherNonCash && <Row label="Other non-cash CTC parts" value={money(input.ctcParts.otherNonCash)} />}
           </dl>
           {input.salaryBasis === "ctc" && !input.pf && (
             <p className="text-sm text-text-secondary">Employer PF was not entered, so this estimate is probably too high.</p>
