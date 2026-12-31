@@ -6,7 +6,7 @@ import { Logo } from "./Logo";
 const links = [
   ["/salary-calculator", "Calculator"], ["/salary-calculator/india", "India calculator"], ["/salary-calculator/usa", "US calculator"],
   ["/salary-calculator/uk", "UK calculator"], ["/countries", "Countries"], ["/tax-information", "Tax information"],
-  ["/how-it-works", "How it works"], ["/privacy", "Privacy"], ["/terms", "Terms"],
+  ["/how-it-works", "How it works"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"],
 ];
 
 export function Footer() {
