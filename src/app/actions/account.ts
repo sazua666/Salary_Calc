@@ -2,7 +2,6 @@
 
 import { isAuthApiError } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, isDuplicate } from "@/lib/server/db";
 import { loginDestination } from "@/lib/login-destination";
@@ -11,7 +10,7 @@ import { cleanUsername, usernameHint } from "@/lib/username";
 import { ensureAccount, requireUser } from "@/lib/server/access";
 import { emailSchema, linkTokenSchema, loginSchema, newPasswordSchema, registrationSchema } from "@/lib/server/credentials";
 import { publicError, RequestError } from "@/lib/server/errors";
-import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
+import { enforceRateLimit, limitAddress } from "@/lib/server/rate-limit";
 import { adminClient, isRefused, oneOffClient, visitorSession } from "@/lib/server/supabase";
 
 /** `sentTo` is the address that was sent a link, or would have been if it had an account. */
@@ -19,12 +18,6 @@ export type AccountFormState = { error?: string; sent?: boolean; sentTo?: string
 
 const usernameTaken = { error: "That username is taken. Choose another one." };
 const expiredLink = { error: "This link has expired or was already used.", linkUsed: true };
-
-/** Behind a proxy that hides visitor addresses, everyone shares one larger allowance. */
-async function limitAddress(scope: string, limit: number, sharedLimit: number, windowSeconds: number) {
-  const address = clientAddress(await headers());
-  await enforceRateLimit(scope, address, address === "shared" ? sharedLimit : limit, windowSeconds);
-}
 
 function failure(error: unknown, event: string): AccountFormState {
   const busy = isAuthApiError(error) && error.status === 429;

@@ -18,6 +18,7 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - See where your pay goes as a bar and an itemized breakdown, with the tax bands you reach and the source of the rules used.
 - Create an account to save calculations with notes, filter history, compare estimates, and delete entries.
 - Choose a username, reset a password by email, download all account data, or delete the account.
+- Send a message to the site owner from the Contact page.
 - Manage versioned tax configurations through the admin API.
 
 The seeded data covers India and the UK for 2025–26 and 2026–27, and the US for 2025 to 2027. The calculator opens on the newest tax year already in effect. Results are estimates for planning and education. Actual payroll may differ because personal circumstances and some deductions are outside the current model.
@@ -139,6 +140,8 @@ AUTH_SECRET="paste-the-generated-secret-here"
 SUPABASE_URL="https://YOUR_PROJECT.supabase.co"
 SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 SUPABASE_SECRET_KEY="sb_secret_..."
+BREVO_API_KEY="xkeysib-..."
+CONTACT_EMAIL="you@example.com"
 ```
 
 Use your PostgreSQL username, password, port, and database name in <code>DATABASE_URL</code>. If you used the Docker command above, replace <code>YOUR_PASSWORD</code> with <code>postgres</code>. Percent-encode special characters in the username or password when needed. Keep <code>.env</code> private.
@@ -157,6 +160,8 @@ Accounts use [Supabase Auth](https://supabase.com/docs/guides/auth). The calcula
 | Reset password | <code>{{ .SiteURL }}/auth/confirm?type=recovery&token_hash={{ .TokenHash }}</code> |
 
 Turn off link tracking at your email provider, because it rewrites these links.
+
+The Contact page sends its messages through [Brevo](https://www.brevo.com). <code>BREVO_API_KEY</code> is an API key, not the SMTP key. <code>CONTACT_EMAIL</code> receives the messages and must be a verified sender in Brevo. Without these two values the page still opens, but sending shows an error.
 
 ### 4. Create tables and add tax rules
 
