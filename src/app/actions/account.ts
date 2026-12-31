@@ -14,7 +14,8 @@ import { publicError, RequestError } from "@/lib/server/errors";
 import { clientAddress, enforceRateLimit } from "@/lib/server/rate-limit";
 import { adminClient, isRefused, oneOffClient, visitorSession } from "@/lib/server/supabase";
 
-export type AccountFormState = { error?: string; sent?: boolean; linkUsed?: boolean };
+/** `sentTo` is the address that was sent a link, or would have been if it had an account. */
+export type AccountFormState = { error?: string; sent?: boolean; sentTo?: string; linkUsed?: boolean };
 
 const usernameTaken = { error: "That username is taken. Choose another one." };
 const expiredLink = { error: "This link has expired or was already used.", linkUsed: true };
@@ -39,9 +40,7 @@ export async function loginAction(_state: AccountFormState, form: FormData): Pro
     await enforceRateLimit("login-account", parsed.data.email, 8, 900);
     const { data, error } = await (await visitorSession()).auth.signInWithPassword(parsed.data);
     // Supabase reports this only after the password matched.
-    if (error?.code === "email_not_confirmed") {
-      return { error: "Confirm your email first, using the link we sent you. To get a new link, create the account again with the same email." };
-    }
+    if (error?.code === "email_not_confirmed") return { sentTo: parsed.data.email };
     if (error && isRefused(error)) return rejected;
     if (error) throw error;
     await ensureAccount(data.user);
@@ -72,7 +71,21 @@ export async function registerAction(_state: AccountFormState, form: FormData): 
   } catch (error) {
     return failure(error, "account.register");
   }
-  return { sent: true };
+  return { sentTo: parsed.data.email };
+}
+
+export async function resendConfirmationAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const email = emailSchema.safeParse(form.get("email"));
+  if (!email.success) return { error: "Enter a valid email." };
+  try {
+    await limitAddress("confirm-resend", 8, 60, 3600);
+    await enforceRateLimit("confirm-resend-account", email.data, 5, 3600);
+    const { error } = await oneOffClient().auth.resend({ type: "signup", email: email.data });
+    if (error) throw error;
+  } catch (error) {
+    return failure(error, "account.confirm_resend");
+  }
+  return { sentTo: email.data };
 }
 
 export async function requestResetAction(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
@@ -86,7 +99,7 @@ export async function requestResetAction(_state: AccountFormState, form: FormDat
   } catch (error) {
     return failure(error, "account.reset_request");
   }
-  return { sent: true };
+  return { sentTo: email.data };
 }
 
 /** Confirms the address but does not sign in: only the password's owner should get a session. */

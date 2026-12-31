@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, RotateCcw } from "lucide-react";
 import { decodeCalculation, SHARE_PREFIX } from "@/lib/share-link";
 import { calculateSalary } from "@/tax/engine/calculate-salary";
 import { countries, MAX_AMOUNT, profileLabels, rentCities, rentCitySchema } from "@/tax/engine/schemas";
@@ -48,6 +48,7 @@ export function CustomSalaryCalculator({ rules, today, signedIn, quick, country 
 function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageCountry }: Props & { initial: FormState }) {
   const [form, setForm] = useState(initial);
   const [schedule, setSchedule] = useState<"monthly" | "biweekly">("monthly");
+  const [resets, setResets] = useState(0);
   const update = (change: Partial<FormState>) => setForm((current) => ({ ...current, ...change }));
 
   const { country, profile } = form;
@@ -87,12 +88,24 @@ function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageC
   const salaryLabel = isCtc ? "Annual base CTC" : "Annual base salary";
   const money = { symbol, locale: cfg.locale };
 
+  /** Puts back the starting values and closes the optional sections, but stays on the chosen country. */
+  function reset() {
+    setForm(initialForm(rules, country, today));
+    setSchedule("monthly");
+    setResets(resets + 1);
+  }
+
   return (
     <Card className="grid split:grid-cols-[1.15fr_1fr] split:grid-rows-[1fr_auto]">
       <div className="min-w-0 p-5 sm:p-8 split:p-6 split:pb-2 lg:p-8 lg:pb-2">
         <h2 className="sr-only">Your pay</h2>
         <div className="@container mb-5">
-          <span aria-hidden="true" className="label">Country</span>
+          <div className="flex items-start justify-between">
+            <span aria-hidden="true" className="label">Country</span>
+            <button type="button" onClick={reset} aria-label="Reset the calculator" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text-primary">
+              <RotateCcw size={16} aria-hidden="true" className="transition-transform duration-500" style={{ rotate: resets * -360 + "deg" }} /> Reset
+            </button>
+          </div>
           <Segmented label="Country" value={country} onChange={(option) => setForm(initialForm(rules, option, today))}
             options={(Object.keys(countries) as Country[]).filter((key) => rules.some((rule) => rule.country === key)).map((option) => ({
               value: option,
@@ -142,8 +155,8 @@ function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageC
         </div>
 
         {payroll.kind === "india" && (
-          <OptionalSection className="mt-7" title={isCtc ? "Provident fund and non-cash CTC parts" : "Provident fund (optional)"}
-            startOpen={!!initial.annualWages} force={isCtc || !!pfError}>
+          <OptionalSection key={"pf" + resets} className="mt-7" title={isCtc ? "Provident fund and non-cash CTC parts" : "Provident fund (optional)"}
+            startOpen={!!form.annualWages} force={isCtc || !!pfError}>
             <div className="grid gap-5 pt-1 sm:grid-cols-2">
               <MoneyField {...money} label="Annual PF-eligible wages" value={form.annualWages} onChange={(annualWages) => update({ annualWages })} error={pfError} />
               <label className="flex min-h-11 items-center gap-3 text-text-secondary sm:mt-6 sm:self-start">
@@ -169,7 +182,7 @@ function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageC
         )}
 
         {rules80C !== undefined && (
-          <OptionalSection title="80C and HRA (optional)" startOpen={!!(initial.section80C || initial.hraReceived || initial.rentPaid || initial.basicPay)}
+          <OptionalSection key={"relief" + resets} title="80C and HRA (optional)" startOpen={!!(form.section80C || form.hraReceived || form.rentPaid || form.basicPay)}
             force={!!fieldError("oldRegime", 0)}>
             <div className="grid gap-5 pt-1 sm:grid-cols-2">
               <MoneyField {...money} label="80C payments besides PF" value={form.section80C} onChange={(section80C) => update({ section80C })} placeholder="0"

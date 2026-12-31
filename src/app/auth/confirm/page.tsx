@@ -14,7 +14,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       <Card className="p-6 sm:p-9">
         <h1 className="text-3xl font-medium tracking-[-0.02em]">{recovery ? "Choose a new password" : "Confirm your email"}</h1>
         <p className="mb-7 mt-2 text-text-secondary">
-          {recovery ? "This signs you out on every device." : "Press the button to finish creating your account."}
+          {recovery ? "This signs you out on every device." : "Confirm your address, then sign in with your email and password."}
         </p>
         <LinkForm recovery={recovery} token={typeof token === "string" ? token : ""} />
       </Card>
