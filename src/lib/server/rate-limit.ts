@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomInt } from "node:crypto";
 import { isIP } from "node:net";
+import { headers as requestHeaders } from "next/headers";
 import { db } from "./db";
 import { logFailure, RequestError } from "./errors";
 
@@ -38,4 +39,10 @@ export async function enforceRateLimit(scope: string, subject: string, limit: nu
     }
   }
   if (bucket.hits > limit) throw new RequestError(429, "Too many requests. Try again shortly.", retryAfter);
+}
+
+/** Behind a proxy that hides visitor addresses, everyone shares one larger allowance. */
+export async function limitAddress(scope: string, limit: number, sharedLimit: number, windowSeconds: number) {
+  const address = clientAddress(await requestHeaders());
+  await enforceRateLimit(scope, address, address === "shared" ? sharedLimit : limit, windowSeconds);
 }
