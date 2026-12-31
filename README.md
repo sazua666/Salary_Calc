@@ -68,7 +68,7 @@ flowchart TB
     DB --> History[Users and saved calculations]
 ```
 
-The app uses **Next.js App Router**, **React**, **TypeScript**, **Tailwind CSS**, **Prisma**, **PostgreSQL**, **Supabase Auth**, and **Zod**. Tax configurations are versioned so a saved estimate retains the rule version and result used when it was created.
+The app uses **Next.js App Router**, **React**, **TypeScript**, **Tailwind CSS**, **Prisma**, **PostgreSQL**, **Supabase Auth**. Tax configurations are versioned so a saved estimate retains the rule version and result used when it was created.
 
 ## Project structure
 
@@ -83,6 +83,3 @@ The app uses **Next.js App Router**, **React**, **TypeScript**, **Tailwind CSS**
 | <code>scripts</code> | Commands for publishing tax rules and setting admin access |
 
 
-Open [http://localhost:3000](http://localhost:3000). Try the calculator, then create an account and save an estimate to test the history. Press **Ctrl+C** in the terminal to stop the app.
-
-If you use the Docker database, start it with <code>docker start salarycalc-postgres</code> before running the app again. Your data remains in the Docker volume.
