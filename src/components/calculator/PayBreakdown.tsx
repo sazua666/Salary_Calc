@@ -45,7 +45,7 @@ export function PayBreakdown({ result, symbol, format }: { result: CalculationRe
         <tbody>
           {parts.map(({ id, name, amount }) => (
             <tr key={id} {...point(id)} className={cn("border-t border-border-subtle transition-colors", picked?.id === id && "bg-elevated")}>
-              <th scope="row" className="py-2 pr-2 text-left font-medium">
+              <th scope="row" className="py-2 pr-2 text-left font-medium wrap-anywhere">
                 <span className="flex items-center gap-2.5"><span aria-hidden="true" className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: colorOf(id) }} />{name}</span>
               </th>
               <td className="py-2 text-right text-text-secondary">{share(amount).toFixed(1)}%</td>
