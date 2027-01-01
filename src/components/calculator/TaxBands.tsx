@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import type { TaxBracket } from "@/tax/engine/types";
 
-/** The bands as a table. Each bar is the share of the visitor's taxable income that falls in that band. */
+/** The bands as a table. Each bar is the share of the visitor's taxable income that falls in that band.
+ *  Small phones leave out From, which repeats the To of the row above. */
 export function TaxBands({ bands, taxableIncome, money, percent }: {
   bands: TaxBracket[]; taxableIncome: number; money: (amount: number) => string; percent: (rate: number) => string;
 }) {
@@ -10,7 +11,7 @@ export function TaxBands({ bands, taxableIncome, money, percent }: {
     <table className="mb-6 w-full text-right text-sm">
       <thead className="text-text-secondary">
         <tr>
-          {["From", "To", "Rate"].map((name) => <th key={name} scope="col" className="w-px pb-2 pr-3 font-medium sm:pr-8">{name}</th>)}
+          {["From", "To", "Rate"].map((name) => <th key={name} scope="col" className="w-px pb-2 pr-3 font-medium first:max-[24rem]:hidden sm:pr-8">{name}</th>)}
           <th scope="col" className="pb-2 font-medium">Your income in this band</th>
         </tr>
       </thead>
@@ -20,7 +21,7 @@ export function TaxBands({ bands, taxableIncome, money, percent }: {
           const isTop = amount > 0 && taxableIncome <= (max ?? Infinity);
           return (
             <tr key={min} className={cn("border-t border-border-subtle", !amount && "text-text-muted")}>
-              <td className="whitespace-nowrap py-2.5 pr-3 sm:pr-8">{money(min)}</td>
+              <td className="whitespace-nowrap py-2.5 pr-3 max-[24rem]:hidden sm:pr-8">{money(min)}</td>
               <td className="whitespace-nowrap py-2.5 pr-3 sm:pr-8">{max === null ? "No limit" : money(max)}</td>
               <td className={cn("py-2.5 pr-3 sm:pr-8", isTop && "font-semibold")}>{percent(rate)}</td>
               <td className="py-2.5">
