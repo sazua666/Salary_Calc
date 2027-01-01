@@ -121,7 +121,7 @@ function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageC
             }))} />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <MoneyField {...money} label={salaryLabel} value={form.salary} onChange={(salary) => update({ salary })}
             error={fieldError("salary", MAX_AMOUNT - bonus)} className={country === "india" ? undefined : "sm:col-span-2"} />
           {country === "india" && (
