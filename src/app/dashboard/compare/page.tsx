@@ -13,7 +13,7 @@ const metrics = [
   ["netAnnual", "Annual take-home"], ["netMonthly", "Monthly take-home"], ["grossAnnual", "Gross income"],
   ["taxableIncome", "Taxable income"], ["incomeTax", "Income tax"], ["socialTaxes", "Payroll taxes (FICA or NI)"],
   ["employeeContributions", "Employee PF"], ["employerContributions", "Employer PF"],
-  ["otherDeductions", "Other payroll deductions"], ["totalDeductions", "Total deductions"],
+  ["professionalTax", "Professional tax"], ["otherDeductions", "Other payroll deductions"], ["totalDeductions", "Total deductions"],
 ] as const satisfies readonly [keyof CalculationResult, string][];
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {

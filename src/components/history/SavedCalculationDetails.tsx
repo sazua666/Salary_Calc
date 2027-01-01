@@ -20,6 +20,7 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
             {input.pf && <Row label={input.pf.capped ? "PF wages (cap applied in estimate)" : "PF wages"} value={money(input.pf.annualWages)} />}
             {!!input.ctcParts?.gratuity && <Row label="Gratuity in CTC" value={money(input.ctcParts.gratuity)} />}
             {!!input.ctcParts?.otherNonCash && <Row label="Other non-cash CTC parts" value={money(input.ctcParts.otherNonCash)} />}
+            {input.state && <Row label="State" value={input.state + (input.womensRate ? ", women’s rate" : "")} />}
             {!!input.oldRegime?.section80C && <Row label="80C payments besides PF" value={money(input.oldRegime.section80C)} />}
             {!!input.oldRegime?.hraReceived && <Row label="HRA received" value={money(input.oldRegime.hraReceived)} />}
             {!!input.oldRegime?.basicPay && <Row label="Basic pay and DA" value={money(input.oldRegime.basicPay)} />}
@@ -38,6 +39,7 @@ export function SavedCalculationDetails({ item, exportLayout = false }: { item: 
             <Row label="Taxable income" value={money(result.taxableIncome)} />
             <Row label="Income tax total" value={money(result.incomeTax)} />
             <Row label="Payroll taxes total" value={money(result.socialTaxes)} />
+            {input.state && <Row label="Professional tax" value={money(result.professionalTax)} />}
             <Row label="Employer PF" value={money(result.employerContributions)} />
             <Row label="Total deductions" value={money(result.totalDeductions)} />
             <Row label="Effective income-tax rate" value={result.effectiveTaxRate.toFixed(2) + "%"} />
