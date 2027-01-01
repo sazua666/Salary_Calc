@@ -19,6 +19,7 @@ export function countryFacts(rule: TaxRuleSet): string[] {
 
   if (payroll.kind === "india") {
     const { new: current, old } = profiles;
+    const stateTaxes = rule.professionalTax?.flatMap(({ slabs }) => slabs.map(({ tax }) => tax));
     return [
       range("new") === range("old") ? "Tax slabs from " + range("new") + " in both regimes."
         : "Tax slabs from " + range("new") + " (new) or " + range("old") + " (old).",
@@ -27,6 +28,7 @@ export function countryFacts(rule: TaxRuleSet): string[] {
       ...(old?.section80CLimit ? ["Old regime: 80C deduction up to " + money(old.section80CLimit) + (old.hra ? ", plus the HRA exemption." : ".")] : []),
       ...(current?.cess ? ["Health and education cess of " + percent(current.cess) + ", plus surcharge on high incomes."] : []),
       "Employee PF of " + percent(payroll.employeePfRate) + " when you enter PF-eligible wages.",
+      ...(stateTaxes ? ["Professional tax of up to " + money(Math.max(...stateTaxes)) + " a year, depending on the state you work in."] : []),
     ];
   }
   if (payroll.kind === "usa") {
