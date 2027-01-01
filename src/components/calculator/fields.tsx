@@ -6,11 +6,11 @@ import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cleanAmount, cursorAfter, groupAmount } from "./amount";
 
-export function SelectField({ label, value, onChange, children }: {
-  label: string; value: string; onChange: (value: string) => void; children: ReactNode;
+export function SelectField({ label, value, onChange, children, className }: {
+  label: string; value: string; onChange: (value: string) => void; children: ReactNode; className?: string;
 }) {
   return (
-    <label className="block">
+    <label className={cn("block", className)}>
       <span className="label">{label}</span>
       <select className="field" value={value} onChange={(event) => onChange(event.target.value)}>{children}</select>
     </label>

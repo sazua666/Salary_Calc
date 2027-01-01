@@ -9,7 +9,7 @@ import type { Country, TaxProfile, TaxRuleSet } from "@/tax/engine/types";
 import { Card } from "@/components/ui/card";
 import { Flag } from "@/components/ui/flag";
 import { MoneyField, OptionalSection, Segmented, SelectField } from "./fields";
-import { formFromInput, initialForm, parseForm, presets, type FormState } from "./form-state";
+import { findStateTax, formFromInput, initialForm, parseForm, presets, type FormState } from "./form-state";
 import { ResultPanel } from "./ResultPanel";
 import { TaxBands } from "./TaxBands";
 
@@ -57,6 +57,7 @@ function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageC
   const yearRules = rules.filter((rule) => rule.country === country);
   const selected = yearRules.find((rule) => rule.taxYear === form.taxYear) ?? yearRules[0];
   const { payroll, profiles } = selected.settings;
+  const stateTax = findStateTax(form, selected);
   const rules80C = profiles[profile]?.section80CLimit;
   const hraRules = profiles[profile]?.hra;
   const isCtc = country === "india" && form.salaryBasis === "ctc";
@@ -143,6 +144,34 @@ function CalculatorForm({ initial, rules, today, signedIn, quick, country: pageC
             value={profile} onChange={(value) => update({ profile: value as TaxProfile })}>
             {cfg.profiles.map((option) => <option key={option} value={option}>{profileLabels[option]}</option>)}
           </SelectField>
+          {selected.professionalTax && (
+            <>
+              <SelectField label="State you work in" value={stateTax?.state ?? ""} onChange={(state) => update({ state })}
+                className={stateTax?.womenSlabs ? undefined : "sm:col-span-2"}>
+                <option value="">Select your state</option>
+                {selected.professionalTax.map(({ state }) => <option key={state}>{state}</option>)}
+              </SelectField>
+              {stateTax?.womenSlabs && (
+                <label className="flex min-h-11 items-center gap-3 text-text-secondary sm:mt-6 sm:self-start">
+                  <input type="checkbox" checked={form.womensRate} onChange={(event) => update({ womensRate: event.target.checked })} className="checkbox" />
+                  Use the women’s rate
+                </label>
+              )}
+              <p className="-mt-3 text-sm text-text-secondary sm:col-span-2">
+                {!stateTax ? "Adds your state’s professional tax. States without a confirmed rate are not listed."
+                  : stateTax.slabs.some(({ tax }) => tax) ? "Professional tax is included, so leave it out of other payroll deductions."
+                  : stateTax.state + " has no professional tax."}
+                {stateTax?.sourceUrl && (
+                  <>
+                    {" "}
+                    <a href={stateTax.sourceUrl} target="_blank" rel="noreferrer" className="font-medium text-secondary underline underline-offset-4">
+                      {stateTax.state} source<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </>
+                )}
+              </p>
+            </>
+          )}
           {!quick && (
             <>
               <MoneyField {...money} label="Annual taxable bonus" value={form.bonus} onChange={(value) => update({ bonus: value })} placeholder="0"

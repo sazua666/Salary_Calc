@@ -6,7 +6,7 @@ import type { CalculationResult } from "@/tax/engine/types";
 
 // Every other deduction is PF, Social Security, Medicare or National Insurance.
 const colors: Record<string, string> = {
-  net: "var(--primary)", tax: "var(--pay-tax)", surcharge: "var(--pay-levy)", cess: "var(--pay-levy)", other: "var(--pay-other)",
+  net: "var(--primary)", tax: "var(--pay-tax)", surcharge: "var(--pay-levy)", cess: "var(--pay-levy)", "professional-tax": "var(--pay-levy)", other: "var(--pay-other)",
 };
 const colorOf = (id: string) => colors[id] ?? "var(--pay-social)";
 
