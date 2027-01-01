@@ -13,6 +13,7 @@ https://salary-calc-k2d0.onrender.com/salary-calculator
 - Include bonuses, other payroll deductions, and optional Indian provident fund contributions.
 - Remove employer PF, gratuity, and other non-cash parts from an Indian CTC.
 - Apply the 80C deduction and HRA exemption in India's old tax regime.
+- Subtract professional tax for the Indian state you work in. Tamil Nadu uses Chennai's rates, and states without a confirmed rate are not listed.
 - Open a calculator page for one country, with its rules, example salaries and common questions.
 - Share a result as a link. The amounts sit after the `#`, which browsers never send to a server.
 - See where your pay goes as a bar and an itemized breakdown, with the tax bands you reach and the source of the rules used.
@@ -64,7 +65,7 @@ flowchart TB
     Server --> Engine
     Server --> Prisma[Prisma]
     Prisma --> DB[(PostgreSQL)]
-    DB --> Rules[Versioned tax rules and brackets]
+    DB --> Rules[Versioned tax rules, brackets and state rates]
     DB --> History[Users and saved calculations]
 ```
 
