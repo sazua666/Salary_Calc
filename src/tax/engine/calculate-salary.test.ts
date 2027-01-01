@@ -142,6 +142,79 @@ test("India caps the surcharge rise immediately above the 5 million threshold", 
   assert.equal(after.incomeTax - before.incomeTax, 1040);
 });
 
+test("professional tax follows each state's slabs", () => {
+  // Pay for the period the state uses, then the tax for the year. Both sides of every limit are checked.
+  const periods = { month: 12, halfYear: 2, year: 1 };
+  const check = (taxYear: string, state: string, basis: keyof typeof periods, cases: [number, number][], womensRate?: true) => {
+    for (const [pay, tax] of cases) {
+      const result = estimate({ country: "india", taxYear, profile: "new", salary: Math.round(pay * periods[basis] * 100) / 100, state, womensRate });
+      assert.equal(result.professionalTax, tax, [state, taxYear, pay].join(" "));
+    }
+  };
+  for (const taxYear of ["2025-26", "2026-27"]) {
+    check(taxYear, "Andhra Pradesh", "month", [[15000, 0], [15001, 1800], [20000, 1800], [20001, 2400]]);
+    check(taxYear, "Assam", "month", [[15000, 0], [15001, 2160], [24999, 2160], [25000, 2496]]);
+    check(taxYear, "Bihar", "year", [[300000, 0], [300001, 1000], [500000, 1000], [500001, 2000], [1000000, 2000], [1000001, 2500]]);
+    check(taxYear, "Gujarat", "month", [[12000, 0], [12001, 2400]]);
+    check(taxYear, "Jharkhand", "year", [[300000, 0], [300001, 1200], [500000, 1200], [500001, 1800], [800000, 1800], [800001, 2100], [1000000, 2100], [1000001, 2500]]);
+    check(taxYear, "Karnataka", "month", [[24999, 0], [25000, 2500]]);
+    check(taxYear, "Kerala", "halfYear", [[11999, 0], [12000, 640], [17999, 640], [18000, 900], [29999, 900], [30000, 1200], [44999, 1200], [45000, 1500], [99999, 1500], [100000, 2000], [124999, 2000], [125000, 2500]]);
+    check(taxYear, "Madhya Pradesh", "year", [[225000, 0], [225001, 1500], [300000, 1500], [300001, 2000], [400000, 2000], [400001, 2500]]);
+    check(taxYear, "Maharashtra", "month", [[7500, 0], [7501, 2100], [10000, 2100], [10001, 2500]]);
+    check(taxYear, "Maharashtra", "month", [[10001, 0], [25000, 0], [25001, 2500]], true);
+    check(taxYear, "Puducherry", "halfYear", [[99999, 0], [100000, 500], [200000, 500], [200001, 1000], [300001, 1500], [400001, 2000], [500000, 2000], [500001, 2500]]);
+    check(taxYear, "Tamil Nadu (Chennai)", "halfYear", [[21000, 0], [21001, 360], [30001, 850], [45001, 1860], [60001, 2050], [75000, 2050], [75001, 2500]]);
+    check(taxYear, "Telangana", "month", [[15000, 0], [15001, 1800], [20000, 1800], [20001, 2400]]);
+    check(taxYear, "Delhi", "year", [[200000, 0], [9000000, 0]]);
+  }
+  check("2025-26", "Odisha", "year", [[159999, 0], [160000, 1500], [300000, 1500], [300001, 2500]]);
+  check("2026-27", "Odisha", "year", [[9000000, 0]]);
+  check("2025-26", "West Bengal", "month", [[10000, 0], [10001, 1320], [15001, 1560], [25001, 1800], [40000, 1800], [40001, 2400]]);
+  check("2026-27", "West Bengal", "month", [[20000, 0], [20001, 1200], [30001, 1680], [50001, 2040], [100000, 2040], [100001, 2496]]);
+});
+
+test("Punjab charges professional tax only above the tax-free limit of the chosen regime", () => {
+  const tax = (profile: "new" | "old", salary: number) =>
+    estimate({ country: "india", taxYear: "2026-27", profile, salary, state: "Punjab" }).professionalTax;
+  // Standard deduction plus the first band: 4,75,000 in the new regime and 3,00,000 in the old one.
+  assert.deepEqual([tax("new", 477399.99), tax("new", 477400), tax("old", 302399.99), tax("old", 302400)], [0, 2400, 0, 2400]);
+});
+
+test("professional tax lowers take-home, and taxable income in the old regime only", () => {
+  const base = { country: "india", taxYear: "2026-27", salary: 2400000 } as const;
+  for (const profile of ["new", "old"] as const) {
+    const without = estimate({ ...base, profile });
+    const result = estimate({ ...base, profile, state: "Karnataka" });
+    const saving = profile === "old" ? 2500 : 0;
+    assert.equal(without.taxableIncome - result.taxableIncome, saving);
+    assert.equal(without.incomeTax - result.incomeTax, saving * 0.3 * 1.04);
+    assert.equal(without.netAnnual - result.netAnnual, 2500 - saving * 0.3 * 1.04);
+    assert.deepEqual(result.breakdown.at(-1), { id: "professional-tax", name: "Professional tax, Karnataka", amount: 2500, isDeduction: true });
+    assert.ok(!without.breakdown.some((line) => line.id === "professional-tax"));
+  }
+  // A bonus does not move monthly slabs, but counts towards the year's pay.
+  const low = { ...base, profile: "new", salary: 240000, bonus: 100000 } as const;
+  assert.equal(estimate({ ...low, state: "Karnataka" }).professionalTax, 0);
+  assert.equal(estimate({ ...low, state: "Bihar" }).professionalTax, 1000);
+});
+
+test("a state must be Indian and part of the rules in use", () => {
+  const india = { country: "india", taxYear: "2026-27", profile: "new", salary: 2400000 } as const;
+  const valid = (value: unknown) => calculationInputSchema.safeParse(value).success;
+  assert.ok(valid({ ...india, state: "Kerala" }));
+  assert.ok(!valid({ ...india, womensRate: true }));
+  assert.ok(!valid({ country: "uk", taxYear: "2026-27", profile: "standard", salary: 80000, state: "Kerala" }));
+  assert.throws(() => estimate({ ...india, state: "Atlantis" }));
+  const config = seedConfigurations[0];
+  const states = config.professionalTax ?? [];
+  const publishes = (professionalTax: unknown) => taxConfigurationSchema.safeParse({ ...config, professionalTax }).success;
+  assert.ok(publishes(states) && publishes(undefined));
+  assert.ok(!publishes([...states].reverse()) && !publishes([states[0], states[0]]));
+  assert.ok(!publishes([{ ...states[0], slabs: [{ upTo: null, tax: 2501 }] }]));
+  assert.ok(!publishes([{ ...states[0], slabs: [{ upTo: 20000, tax: 0 }, { upTo: 10000, tax: 100 }, { upTo: null, tax: 200 }] }]));
+  assert.ok(!publishes([{ ...states[0], slabs: [{ upTo: 20000, tax: 0 }] }]));
+});
+
 test("US selects the year and filing status and caps Social Security", () => {
   const base = { country: "usa", profile: "single", taxYear: "2026" } as const;
   const at100k = estimate({ ...base, salary: 100000 });
