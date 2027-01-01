@@ -33,7 +33,8 @@ export function ResultPanel({ input, result, ruleId, symbol, schedule, onSchedul
         {result && input ? (
           <>
             <div className="@container mb-6">
-              <p data-testid="take-home" className="break-words font-display text-[clamp(1.5rem,12cqi,3.5rem)] font-medium leading-tight tracking-[-0.03em]">
+              <p data-testid="take-home" className="whitespace-nowrap font-display font-medium leading-tight tracking-[-0.03em]"
+                style={{ fontSize: `clamp(1rem, ${Math.min(12, 140 / whole.length)}cqi, 3.5rem)` }}>
                 {whole}<span className="text-[0.5em] tracking-normal text-text-secondary">{decimals}</span>
               </p>
               <div className="mt-2 grid items-center gap-2 @md:grid-cols-[1fr_13rem]">
