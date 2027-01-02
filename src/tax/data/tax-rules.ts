@@ -1,4 +1,5 @@
 import type { ProfileSettings, TaxBracket, TaxConfigurationInput } from "@/tax/engine/types";
+import { professionalTax } from "./professional-tax";
 
 function bands(upperBounds: number[], rates: number[]): TaxBracket[] {
   return rates.map((rate, index) => ({
@@ -46,6 +47,7 @@ const indiaRules: TaxConfigurationInput = {
     new: bands([400000, 800000, 1200000, 1600000, 2000000, 2400000], [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]),
     old: bands([250000, 500000, 1000000], [0, 0.05, 0.2, 0.3]),
   },
+  professionalTax: professionalTax["2026-27"],
 };
 
 const federalRates = [0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
@@ -137,6 +139,7 @@ export const seedConfigurations: TaxConfigurationInput[] = [
     taxYear: "2025-26", effectiveFrom: "2025-04-01",
     sourceUrl: "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
     settings: { profiles: indiaProfiles(metros), payroll: indiaPayroll(180000) },
+    professionalTax: professionalTax["2025-26"],
   },
   usaRules("2027"), usaRules("2026"), usaRules("2025"), ukRules("2026-27"), ukRules("2025-26"),
 ];

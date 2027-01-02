@@ -1,5 +1,5 @@
 import { calculationInputSchema } from "./schemas";
-import type { CalculationInput, CalculationResult, ProfileSettings, TaxBracket, TaxRuleSet } from "./types";
+import type { CalculationInput, CalculationResult, ProfileSettings, StateTax, TaxBracket, TaxRuleSet } from "./types";
 
 const roundMoney = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
 
@@ -19,11 +19,18 @@ function oldRegimeRelief(input: CalculationInput, profile: ProfileSettings, empl
   return { hraExempt, deduction80C };
 }
 
+/** The year's tax for the slab this pay falls in. */
+function slabTax({ basis, slabs, womenSlabs }: StateTax, womensRate: boolean | undefined, pay: Record<StateTax["basis"], number>) {
+  const amount = roundMoney(pay[basis]);
+  return ((womensRate && womenSlabs) || slabs).find(({ upTo }) => upTo === null || amount <= upTo)?.tax ?? 0;
+}
+
 export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): CalculationResult {
   const input = calculationInputSchema.parse(rawInput);
   const profile = rules.settings.profiles[input.profile];
   const brackets = rules.brackets[input.profile];
-  if (input.country !== rules.country || input.taxYear !== rules.taxYear || !profile || !brackets) {
+  const stateTax = rules.professionalTax?.find(({ state }) => state === input.state);
+  if (input.country !== rules.country || input.taxYear !== rules.taxYear || !profile || !brackets || (input.state && !stateTax)) {
     throw new Error("The selected rules do not match this calculation");
   }
 
@@ -40,7 +47,13 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
     ? Math.max(0, profile.allowance - Math.max(0, grossAnnual - payroll.taperStart) * payroll.taperRate)
     : profile.allowance;
   const { hraExempt, deduction80C } = oldRegimeRelief(input, profile, employeeContributions);
-  const taxableIncome = roundMoney(Math.max(0, grossAnnual - hraExempt - allowance - deduction80C));
+  const beforeStateTax = Math.max(0, grossAnnual - hraExempt - allowance - deduction80C);
+  // Employers work out monthly slabs from regular pay. A bonus counts only in the longer periods.
+  const professionalTax = stateTax ? slabTax(stateTax, input.womensRate, {
+    month: (grossAnnual - input.bonus) / 12, halfYear: grossAnnual / 2, year: grossAnnual, taxable: beforeStateTax - (brackets[0].max ?? 0),
+  }) : 0;
+  // Only the old regime deducts professional tax from income: Income-tax Act 2025, sections 19(1) and 202(2).
+  const taxableIncome = roundMoney(Math.max(0, beforeStateTax - (input.profile === "old" ? professionalTax : 0)));
   const baseTax = progressiveTax(taxableIncome, brackets);
   const rebate = profile.rebate;
   const incomeAfterRebate = rebate
@@ -96,14 +109,15 @@ export function calculateSalary(rawInput: CalculationInput, rules: TaxRuleSet): 
     breakdown.filter((item) => item.isDeduction).reduce((sum, item) => sum + item.amount, 0) - incomeTax,
   );
   if (input.pf) line("pf", "Employee PF", employeeContributions);
+  if (stateTax) line("professional-tax", "Professional tax, " + stateTax.state, professionalTax);
   const otherDeductions = input.additionalDeductions;
   if (otherDeductions > 0) line("other", "Other payroll deductions", otherDeductions);
-  const totalDeductions = roundMoney(incomeTax + socialTaxes + employeeContributions + otherDeductions);
+  const totalDeductions = roundMoney(incomeTax + socialTaxes + employeeContributions + professionalTax + otherDeductions);
   const netAnnual = roundMoney(grossAnnual - totalDeductions);
 
   return {
     grossAnnual, taxableIncome, incomeTax, socialTaxes, employeeContributions, employerContributions,
-    otherDeductions, totalDeductions, netAnnual, netMonthly: roundMoney(netAnnual / 12),
+    professionalTax, otherDeductions, totalDeductions, netAnnual, netMonthly: roundMoney(netAnnual / 12),
     effectiveTaxRate: grossAnnual ? (incomeTax / grossAnnual) * 100 : 0,
     breakdown,
     metadata: {

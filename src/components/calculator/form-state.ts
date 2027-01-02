@@ -16,6 +16,7 @@ export type FormState = {
   salary: string; bonus: string; deductions: string;
   annualWages: string; capped: boolean; gratuity: string; otherNonCash: string;
   section80C: string; hraReceived: string; rentPaid: string; basicPay: string; rentCity: RentCity;
+  state: string; womensRate: boolean;
 };
 
 export function initialForm(rules: TaxRuleSet[], country: Country, today: string): FormState {
@@ -24,6 +25,7 @@ export function initialForm(rules: TaxRuleSet[], country: Country, today: string
     salary: String(presets[country].salary), bonus: "", deductions: "",
     annualWages: "", capped: true, gratuity: "", otherNonCash: "",
     section80C: "", hraReceived: "", rentPaid: "", basicPay: "", rentCity: "other",
+    state: "", womensRate: false,
   };
 }
 
@@ -39,14 +41,19 @@ export function formFromInput(rules: TaxRuleSet[], input: CalculationInput, toda
     gratuity: text(ctcParts?.gratuity), otherNonCash: text(ctcParts?.otherNonCash),
     section80C: text(oldRegime?.section80C), hraReceived: text(oldRegime?.hraReceived), rentPaid: text(oldRegime?.rentPaid),
     basicPay: text(oldRegime?.basicPay), rentCity: oldRegime?.rentCity ?? "other",
+    state: input.state ?? "", womensRate: !!input.womensRate,
   };
 }
+
+/** The chosen state's professional tax, or undefined when this rule version has no rate for it. */
+export const findStateTax = (form: FormState, rule: TaxRuleSet) => rule.professionalTax?.find(({ state }) => state === form.state);
 
 /** Sends only the fields that apply to the chosen country, basis and regime. */
 export function parseForm(form: FormState, rule: TaxRuleSet) {
   const india = form.country === "india";
   const { section80C, hraReceived, rentPaid, basicPay, rentCity } = form;
   const relief = rule.settings.profiles[form.profile]?.section80CLimit !== undefined && (section80C || hraReceived || rentPaid || basicPay);
+  const stateTax = findStateTax(form, rule);
   return calculationInputSchema.safeParse({
     country: form.country, taxYear: rule.taxYear, profile: form.profile, salary: Number(form.salary), bonus: Number(form.bonus),
     additionalDeductions: Number(form.deductions), salaryBasis: india ? form.salaryBasis : "gross",
@@ -56,5 +63,6 @@ export function parseForm(form: FormState, rule: TaxRuleSet) {
     ...(relief ? { oldRegime: {
       section80C: Number(section80C), hraReceived: Number(hraReceived), rentPaid: Number(rentPaid), basicPay: Number(basicPay), rentCity,
     } } : {}),
+    ...(stateTax ? { state: stateTax.state, ...(form.womensRate && stateTax.womenSlabs ? { womensRate: true } : {}) } : {}),
   });
 }

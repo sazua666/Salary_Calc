@@ -35,6 +35,7 @@ export const rentCities = {
   bengaluru: "Bengaluru", hyderabad: "Hyderabad", pune: "Pune", ahmedabad: "Ahmedabad",
   other: "Another place",
 };
+const stateSchema = z.string().trim().min(1).max(60);
 export const rentCitySchema = z.enum(["mumbai", "delhi", "kolkata", "chennai", "bengaluru", "hyderabad", "pune", "ahmedabad", "other"]);
 
 function matchesCountryYear(country: z.infer<typeof countrySchema>, year: string): boolean {
@@ -65,6 +66,8 @@ export const calculationInputSchema = z.strictObject({
     basicPay: money.default(0),
     rentCity: rentCitySchema.default("other"),
   }).optional(),
+  state: stateSchema.optional(),
+  womensRate: z.literal(true).optional(),
 }).superRefine((value, ctx) => {
   if (!matchesCountryYear(value.country, value.taxYear)) {
     ctx.addIssue({ code: "custom", path: ["taxYear"], message: "Tax year does not match the country" });
@@ -80,6 +83,9 @@ export const calculationInputSchema = z.strictObject({
   }
   if (value.country !== "india" && (value.pf || value.ctcParts || value.salaryBasis === "ctc")) {
     ctx.addIssue({ code: "custom", path: ["salaryBasis"], message: "CTC and provident fund are available for India" });
+  }
+  if ((value.state && value.country !== "india") || (value.womensRate && !value.state)) {
+    ctx.addIssue({ code: "custom", path: ["state"], message: "Professional tax needs an Indian state" });
   }
   if (value.pf && value.pf.annualWages > value.salary) {
     ctx.addIssue({ code: "custom", path: ["pf"], message: "PF wages must be within the annual base amount" });
@@ -139,6 +145,19 @@ const sourceUrlSchema = z.url({ protocol: /^https$/ }).max(500).refine((value) =
   return !url.username && !url.password;
 }, "Use a public HTTPS URL without credentials");
 
+// The tax for a whole year at each level of pay. Article 276 of the Constitution limits it to 2,500.
+const taxSlabsSchema = z.array(z.strictObject({ upTo: money.nullable(), tax: money.max(2500) })).min(1).max(20).refine((slabs) =>
+  slabs.every(({ upTo }, index) => index === slabs.length - 1 ? upTo === null : upTo !== null && upTo > (slabs[index - 1]?.upTo ?? -1)),
+  "Slabs must rise, and only the last one has no limit",
+);
+const professionalTaxSchema = z.strictObject({
+  state: stateSchema,
+  basis: z.enum(["month", "halfYear", "year", "taxable"]),
+  slabs: taxSlabsSchema,
+  womenSlabs: taxSlabsSchema.optional(),
+  sourceUrl: sourceUrlSchema.optional(),
+});
+
 export const taxConfigurationSchema = z.strictObject({
   country: countrySchema,
   taxYear: taxYearSchema,
@@ -148,7 +167,15 @@ export const taxConfigurationSchema = z.strictObject({
   lastReviewed: z.iso.date(),
   settings: configurationSettingsSchema,
   brackets: z.partialRecord(profileSchema, z.array(bracketSchema).min(1).max(30)),
+  // Optional so that rule versions published before professional tax existed still parse.
+  professionalTax: z.array(professionalTaxSchema).min(1).max(40).optional(),
 }).superRefine((value, ctx) => {
+  if (value.professionalTax && value.country !== "india") {
+    ctx.addIssue({ code: "custom", path: ["professionalTax"], message: "Professional tax applies to India only" });
+  }
+  if (value.professionalTax?.some(({ state }, index, rows) => index > 0 && state <= rows[index - 1].state)) {
+    ctx.addIssue({ code: "custom", path: ["professionalTax"], message: "List each state once, in alphabetical order" });
+  }
   if (!matchesCountryYear(value.country, value.taxYear) || value.effectiveFrom.slice(0, 4) !== value.taxYear.slice(0, 4)) {
     ctx.addIssue({ code: "custom", path: ["taxYear"], message: "Tax year, country and effective date must agree" });
   }
@@ -209,6 +236,7 @@ export const calculationResultSchema = z.object({
   socialTaxes: z.number(),
   employeeContributions: z.number(),
   employerContributions: z.number(),
+  professionalTax: z.number().default(0),
   otherDeductions: z.number(),
   totalDeductions: z.number(),
   netAnnual: z.number(),

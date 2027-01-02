@@ -12,4 +12,5 @@ export type TaxConfigurationInput = z.infer<typeof taxConfigurationSchema>;
 export type TaxRuleSet = TaxConfigurationInput & { id: string; version: number };
 export type ProfileSettings = NonNullable<TaxConfigurationInput["settings"]["profiles"][TaxProfile]>;
 export type TaxBracket = NonNullable<TaxConfigurationInput["brackets"][TaxProfile]>[number];
+export type StateTax = NonNullable<TaxConfigurationInput["professionalTax"]>[number];
 export type SaveCalculationInput = z.input<typeof saveCalculationSchema>;

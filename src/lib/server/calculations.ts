@@ -42,6 +42,7 @@ export async function saveCalculation(userId: string, raw: SaveCalculationInput)
       value.ctcParts?.gratuity, value.ctcParts?.otherNonCash,
       value.oldRegime?.section80C, value.oldRegime?.hraReceived, value.oldRegime?.rentPaid,
       value.oldRegime?.basicPay, value.oldRegime?.rentCity,
+      value.state, value.womensRate,
     ]);
     if (detail.ruleId !== data.ruleId || detail.notes !== notes || ordered(detail.input) !== ordered(data.input)) {
       throw new RequestError(409, "This save request was already used for a different calculation.");
@@ -54,7 +55,9 @@ export async function saveCalculation(userId: string, raw: SaveCalculationInput)
 
   // Use the exact displayed version so a publication cannot change the result mid-save.
   const rules = await findRuleVersion(data.ruleId);
-  if (!rules || rules.country !== data.input.country || rules.taxYear !== data.input.taxYear) {
+  const { state } = data.input;
+  if (!rules || rules.country !== data.input.country || rules.taxYear !== data.input.taxYear
+    || (state && !rules.professionalTax?.some((row) => row.state === state))) {
     throw new RequestError(400, "The selected rules do not match this calculation.");
   }
 

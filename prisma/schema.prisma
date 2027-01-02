@@ -45,6 +45,7 @@ model TaxConfiguration {
   publishedAt   DateTime            @default(now())
   retiredAt     DateTime?
   brackets      TaxBracket[]
+  stateTaxes    ProfessionalTax[]
   calculations  SalaryCalculation[]
   // The migration also enforces one active version per country and year.
 
@@ -61,6 +62,21 @@ model TaxBracket {
   rate       Decimal          @db.Decimal(7, 6)
 
   @@unique([ruleId, profile, lowerBound])
+}
+
+/// Yearly professional tax in one Indian state, for one tax-rule version.
+model ProfessionalTax {
+  id         String           @id @default(cuid())
+  ruleId     String
+  rule       TaxConfiguration @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  state      String           @db.VarChar(60)
+  // The pay the slabs are measured against: month, halfYear, year or taxable.
+  basis      String           @db.VarChar(16)
+  slabs      Json
+  womenSlabs Json?
+  sourceUrl  String?          @db.VarChar(500)
+
+  @@unique([ruleId, state])
 }
 
 model SalaryCalculation {

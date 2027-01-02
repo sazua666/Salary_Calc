@@ -23,7 +23,7 @@ const steps = [
   },
   {
     title: "Select tax options",
-    description: "For India, choose the New or Old tax regime. For the US, your filing status sets your standard deduction and brackets. For the UK, choose your tax region.",
+    description: "For India, choose the New or Old tax regime and the state you work in. For the US, your filing status sets your standard deduction and brackets. For the UK, choose your tax region.",
     detail: "Your estimate uses only what you select and enter.",
   },
   {
@@ -66,12 +66,13 @@ const methods = [
     country: "india", name: "India",
     steps: [
       "Start with gross salary, or subtract employer PF, gratuity and other non-cash parts from CTC when entered",
-      "In the Old Regime, subtract exempt HRA and 80C payments when entered",
+      "In the Old Regime, subtract exempt HRA, 80C payments and professional tax when entered",
       "Subtract the standard deduction for the chosen regime",
       "Apply the progressive tax slabs",
       "Apply the resident rebate and applicable marginal relief",
       "Apply any surcharge, then the health and education cess",
       "Subtract employee PF when PF-eligible wages are entered",
+      "Subtract professional tax for the state you choose",
     ],
   },
   {

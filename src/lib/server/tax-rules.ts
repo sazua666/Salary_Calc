@@ -3,7 +3,7 @@ import { db, isDuplicate } from "./db";
 import { profileSchema, taxConfigurationSchema } from "@/tax/engine/schemas";
 import type { Country, TaxConfigurationInput, TaxRuleSet } from "@/tax/engine/types";
 
-const include = { brackets: { orderBy: { lowerBound: "asc" } } } as const;
+const include = { brackets: { orderBy: { lowerBound: "asc" } }, stateTaxes: true } as const;
 type RuleRow = Prisma.TaxConfigurationGetPayload<{ include: typeof include }>;
 export type RuleVersion = TaxRuleSet & { publishedAt: string; retiredAt: string | null };
 
@@ -14,6 +14,9 @@ function serializeRule(row: RuleRow): RuleVersion {
     brackets[profile] ??= [];
     brackets[profile].push({ min: Number(bracket.lowerBound), max: bracket.upperBound === null ? null : Number(bracket.upperBound), rate: Number(bracket.rate) });
   }
+  // Sorted here, because the database may order names differently from the published list.
+  const professionalTax = row.stateTaxes.sort((a, b) => a.state < b.state ? -1 : 1).map(({ state, basis, slabs, womenSlabs, sourceUrl }) =>
+    ({ state, basis, slabs, ...(womenSlabs ? { womenSlabs } : {}), ...(sourceUrl ? { sourceUrl } : {}) }));
   const config = taxConfigurationSchema.parse({
     country: row.country,
     taxYear: row.taxYear,
@@ -23,6 +26,7 @@ function serializeRule(row: RuleRow): RuleVersion {
     lastReviewed: row.lastReviewed.toISOString().slice(0, 10),
     settings: row.settings,
     brackets,
+    ...(professionalTax.length ? { professionalTax } : {}),
   });
   return { ...config, id: row.id, version: row.version, publishedAt: row.publishedAt.toISOString(), retiredAt: row.retiredAt?.toISOString() ?? null };
 }
@@ -79,6 +83,7 @@ function ruleData(config: TaxConfigurationInput, version: number): Prisma.TaxCon
     brackets: { create: Object.entries(config.brackets).flatMap(([profile, bands]) =>
       bands.map((band) => ({ profile, lowerBound: band.min, upperBound: band.max, rate: band.rate })),
     ) },
+    stateTaxes: { create: config.professionalTax },
   };
 }
 
